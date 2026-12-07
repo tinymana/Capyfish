@@ -12,7 +12,7 @@ import { Room, type Member } from './net/room';
 import { fishPreview, loadModels, modelsReady } from './render/art';
 import { $, h, toast } from './ui/dom';
 import { aquariumPanel, journalPanel, marketPanel, recordsPanel, shopPanel, snapshotCanvas, snapshotCaption, stopTank, type PanelCtx } from './ui/panels';
-import { isMuted, setMuted, sfx } from './audio';
+import { isMuted, music, setMuted, sfx } from './audio';
 
 const ICONS: Record<string, string> = {
   hook: '<svg viewBox="0 0 48 48"><path d="M30 6v22a10 10 0 0 1-20 0v-4" fill="none" stroke="#2a1640" stroke-width="9" stroke-linecap="round"/><path d="M30 6v22a10 10 0 0 1-20 0v-4" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="m6 26 4-6 4 6" fill="#fff" stroke="#2a1640" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="6" r="4" fill="#fff" stroke="#2a1640" stroke-width="3"/></svg>',
@@ -74,6 +74,7 @@ void loadModels().then(() => {
 });
 
 function showTitle() {
+  music.setLevel(0.55);
   session.stop();
   pond.hidden = true; title.hidden = false;
   updateStatus();
@@ -82,6 +83,7 @@ function showTitle() {
 async function goFishing() {
   sfx.tap();
   title.hidden = true; pond.hidden = false;
+  music.setLevel(0.22);
   session.backend = backend();
   session.start();
   updateHud(session);
@@ -111,6 +113,10 @@ function updateStatus() {
   const muteBtn = document.querySelector('.mute-btn');
   if (muteBtn) muteBtn.textContent = isMuted() ? '🔇 Sound off' : '🔊 Sound on';
   $('#btn-mute').textContent = isMuted() ? '🔇' : '🔊';
+  const musicBtn = document.querySelector('.music-btn');
+  if (musicBtn) musicBtn.textContent = music.on ? '🎵 Music on' : '🎵 Music off';
+  $('#btn-music').textContent = music.on ? '🎵' : '🔕';
+  $('#btn-music').setAttribute('aria-pressed', String(music.on));
 }
 
 function setPreferOffline(v: boolean) {
@@ -225,6 +231,7 @@ document.querySelectorAll<HTMLButtonElement>('#spots button').forEach((b) => b.a
 document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((b) => b.addEventListener('click', () => openPanel(b.dataset.panel as PanelId)));
 $('#btn-home').addEventListener('click', () => { sfx.tap(); showTitle(); });
 $('#btn-mute').addEventListener('click', () => { setMuted(!isMuted()); updateStatus(); });
+$('#btn-music').addEventListener('click', () => { music.set(!music.on); updateStatus(); });
 $('#btn-net').addEventListener('click', () => { session.grabNet(); updateHud(session); });
 $('#emotes').replaceChildren(...EMOTES.map((em) => h('button', { type: 'button', 'aria-label': `Cheer ${em}`, onclick: () => session.emote(em) }, em)));
 
@@ -238,6 +245,7 @@ title.addEventListener('click', (e) => {
   else if (act === 'journal') openPanel('journal');
   else if (act === 'shop') openPanel('shop');
   else if (act === 'mute') { setMuted(!isMuted()); updateStatus(); }
+  else if (act === 'music') { music.set(!music.on); updateStatus(); }
 });
 
 // ------------------------------------------------------------------ panels

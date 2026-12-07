@@ -3,8 +3,7 @@ let ctx: AudioContext | null = null;
 let muted = localStorage.getItem('capyfish.muted') === '1';
 let reelNode: { osc: OscillatorNode; gain: GainNode } | null = null;
 
-function ac(): AudioContext | null {
-  if (muted) return null;
+function context(): AudioContext | null {
   if (!ctx) {
     const C = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!C) return null;
@@ -12,6 +11,10 @@ function ac(): AudioContext | null {
   }
   if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
+}
+
+function ac(): AudioContext | null {
+  return muted ? null : context();
 }
 
 function tone(freq: number, dur: number, type: OscillatorType = 'sine', vol = 0.15, slide = 0, delay = 0): void {
@@ -65,3 +68,52 @@ export function setMuted(m: boolean): void {
   localStorage.setItem('capyfish.muted', m ? '1' : '0');
   if (m) sfx.reel(false);
 }
+
+// ---------------------------------------------------------------- music
+// The Capy Fish theme. Browsers only allow sound after a tap, so it starts on the first touch.
+// It plays through Web Audio so the volume can change on iPhone too (iOS ignores <audio>.volume).
+
+let musicOn = localStorage.getItem('capyfish.music') !== '0';
+let track: HTMLAudioElement | null = null;
+let musicGain: GainNode | null = null;
+let level = 0.55;
+
+function ensureTrack(): boolean {
+  if (track) return true;
+  const a = context();
+  if (!a) return false;
+  track = new Audio(`${import.meta.env.BASE_URL}audio/capy-fish.mp3`);
+  track.loop = true;
+  track.preload = 'auto';
+  track.crossOrigin = 'anonymous';
+  musicGain = a.createGain();
+  musicGain.gain.value = level;
+  a.createMediaElementSource(track).connect(musicGain).connect(a.destination);
+  return true;
+}
+
+export const music = {
+  get on() { return musicOn; },
+  /** Call from any user gesture: starts the theme if music is on. */
+  kick() {
+    if (!musicOn || document.hidden || !ensureTrack()) return;
+    if (track!.paused) void track!.play().catch(() => {});
+  },
+  /** Loud on the title and in menus, quieter while fishing. */
+  setLevel(v: number) {
+    level = v;
+    const a = ctx;
+    if (musicGain && a) musicGain.gain.setTargetAtTime(v, a.currentTime, 0.4);
+  },
+  set(on: boolean) {
+    musicOn = on;
+    localStorage.setItem('capyfish.music', on ? '1' : '0');
+    if (on) this.kick(); else track?.pause();
+  },
+};
+
+for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, () => music.kick(), { passive: true });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) track?.pause();
+  else music.kick();
+});

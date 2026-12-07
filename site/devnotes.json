@@ -2,6 +2,25 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.2.1",
+      "date": "2026-12-07",
+      "title": "Theme song and phone polish",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The Capy Fish theme song! It plays on the title screen and softly while you fish. There's a Music button next to Sound if you'd rather fish in peace."
+        },
+        {
+          "tag": "improved",
+          "text": "Plays better on phones: the menu bar fits small screens, shop tabs swipe, and the shop shows two items per row."
+        },
+        {
+          "tag": "fixed",
+          "text": "Double-tapping no longer zooms the page, and long-pressing the pond no longer pops up the copy menu."
+        }
+      ]
+    },
+    {
       "version": "0.2.0",
       "date": "2026-12-07",
       "title": "Capy Kart style, and friends",

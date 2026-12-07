@@ -57,6 +57,8 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
   padding: calc(16px + var(--safe-t)) calc(24px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; }
 .title-inner::before, .title-inner::after { content: ""; flex: 1 0 0; }
 .title-inner::before { margin-bottom: -12px; } .title-inner::after { margin-top: -12px; }
+.title-inner > * { flex-shrink: 0; }
+.title-inner > .title-logo { flex: 0 1 auto; min-height: 110px; }
 .title-logo { width: 100%; max-height: 40vh; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); animation: bob 4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
 .title-actions { display: grid; gap: 16px; }

@@ -50,11 +50,13 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .chip-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ol); }
 
 /* ---------- title ---------- */
-.title { display: grid; overflow: hidden; }
+.title { display: block; overflow: hidden; }
 .title-bg { position: absolute; inset: 0; background: url(/assets/title-bg.webp) center/cover no-repeat; }
 .title-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,111,143,0) 35%, rgba(11,60,100,.35) 100%); }
-.title-inner { position: relative; z-index: 1; margin-left: auto; width: min(560px, 44vw); height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 12px; overflow-y: auto;
+.title-inner { position: relative; z-index: 1; margin-left: auto; width: min(560px, 44vw); height: 100%; display: flex; flex-direction: column; justify-content: flex-start; gap: 12px; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: calc(16px + var(--safe-t)) calc(24px + var(--safe-r)) calc(16px + var(--safe-b)) 16px; }
+.title-inner::before, .title-inner::after { content: ""; flex: 1 0 0; }
+.title-inner::before { margin-bottom: -12px; } .title-inner::after { margin-top: -12px; }
 .title-logo { width: 100%; max-height: 40vh; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0,0,0,.35)); animation: bob 4s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-6px) rotate(-1deg); } }
 .title-actions { display: grid; gap: 16px; }
@@ -65,13 +67,15 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 @media (max-aspect-ratio: 1/1), (max-width: 760px) {
   .title-bg { background-position: 28% center; }
   .title-bg::after { background: linear-gradient(rgba(11,60,100,.1), rgba(11,60,100,.55) 75%); }
-  .title-inner { width: 100%; max-width: 520px; margin: 0 auto; justify-content: flex-end; gap: 12px; }
+  .title-inner { width: 100%; max-width: 520px; margin: 0 auto; gap: 12px; }
+  .title-inner::after { flex: 0 0 0; }
   .title-logo { max-height: 34vh; }
   .arcade { min-height: 62px; font-size: 26px; }
   .ico { width: 38px; height: 38px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .title-inner { gap: 8px; }
+  .title-inner::before { margin-bottom: -8px; } .title-inner::after { margin-top: -8px; }
   .title-logo { max-height: 36vh; }
   .arcade { min-height: 52px; font-size: 22px; border-width: 4px; }
   .title-actions { gap: 10px; }
@@ -79,8 +83,8 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 }
 
 /* ---------- pond + HUD ---------- */
-.pond { background: #25c4dc; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.pond-stage { position: absolute; inset: 0; }
+.pond { background: #25c4dc; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pond-stage { position: absolute; inset: 0; touch-action: none; }
 #pond { display: block; touch-action: none; }
 .pond3d { position: absolute; inset: 0; display: block; touch-action: none; }
 .hud-top { position: absolute; top: calc(8px + var(--safe-t)); left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); display: flex; align-items: center; gap: 8px; pointer-events: none; }
@@ -119,7 +123,7 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .reel.bite { animation: pulse-reel .35s infinite alternate; }
 @keyframes pulse-reel { to { transform: scale(1.08); } }
 .hud-bottom { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(8px + var(--safe-b)); display: flex; gap: 6px; padding: 6px; border-radius: 22px;
-  background: rgba(42,22,64,.72); max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; }
+  background: rgba(42,22,64,.72); max-width: calc(100vw - 16px); overflow-x: auto; scrollbar-width: none; touch-action: pan-x; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .hud-bottom button { display: grid; justify-items: center; min-width: 64px; min-height: 58px; padding: 4px 8px; border-radius: 16px; border: 3px solid var(--ol);
   background: rgba(255,255,255,.95); color: var(--ol); font: 900 12px Nunito; box-shadow: 0 3px 0 var(--ol); }
 .hud-bottom button span { font-size: 22px; line-height: 1.1; }
@@ -164,8 +168,8 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 }
 
 /* ---------- panels ---------- */
-.panel-wrap, .modal-wrap { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(15,30,60,.55); padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
-.panel { width: min(980px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; border: 5px solid var(--ol); border-radius: 26px; overflow: hidden;
+.panel-wrap, .modal-wrap { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(15,30,60,.55); padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(10px + var(--safe-b)) calc(10px + var(--safe-l)); }
+.panel { width: min(980px, 100%); height: min(760px, 100%); max-height: 100%; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; border: 5px solid var(--ol); border-radius: 26px; overflow: hidden;
   background: linear-gradient(#fff8e6, #ffeccc); color: var(--ol); box-shadow: 0 10px 0 var(--ol); }
 .panel-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 18px; background: linear-gradient(#7cc4ff, var(--blue)); border-bottom: 4px solid var(--ol); color: #fff; }
 .panel-head h2 { font-size: clamp(24px, 4vw, 34px); text-shadow: 0 3px 0 var(--ol); }
@@ -173,7 +177,7 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .panel-head.purple { background: linear-gradient(#c58bff, var(--purple)); }
 .panel-head.green { background: linear-gradient(#a6ec7a, #3e9a28); }
 .panel-coins { margin-left: auto; font: 400 20px "Lilita One"; background: rgba(42,22,64,.6); padding: 4px 12px; border-radius: 99px; }
-.panel-body { flex: 1; overflow: auto; padding: 16px; -webkit-overflow-scrolling: touch; }
+.panel-body { flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .panel-body h3 { font-size: 24px; margin: 4px 0 10px; }
 .panel-hero { width: 100%; height: 130px; object-fit: cover; border-radius: 16px; border: 3px solid var(--ol); margin-bottom: 12px; }
 .note { background: #fff; border: 3px dashed #c9b48a; border-radius: 14px; padding: 10px 14px; margin: 0 0 12px; }
@@ -235,7 +239,7 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .journal-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
 
 /* ---------- modal (catch results, snapshots) ---------- */
-.modal { width: min(520px, 100%); max-height: 100%; overflow: auto; border: 5px solid var(--ol); border-radius: 26px; background: linear-gradient(#fff8e6, #ffe6b8); color: var(--ol);
+.modal { width: min(520px, 100%); max-height: 100%; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border: 5px solid var(--ol); border-radius: 26px; background: linear-gradient(#fff8e6, #ffe6b8); color: var(--ol);
   padding: 18px; display: grid; gap: 10px; justify-items: center; text-align: center; box-shadow: 0 10px 0 var(--ol); animation: pop .35s cubic-bezier(.2,1.6,.4,1); }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
 .modal h2 { font-size: clamp(28px, 6vw, 40px); color: var(--ol); }

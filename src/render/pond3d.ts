@@ -100,7 +100,8 @@ export class Pond3D {
 
   resize(w: number, h: number) {
     this.w = w; this.h = h;
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // Big screens at 2× are a lot of pixels for a phone or tablet GPU; 1.5× still looks crisp.
+    this.dpr = Math.min(w * h > 500_000 ? 1.5 : 2, window.devicePixelRatio || 1);
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(w, h, false);
     this.canvas.style.width = `${w}px`; this.canvas.style.height = `${h}px`;

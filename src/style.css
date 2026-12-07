@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep); color: #fff; font: 700 16px/1.4 Nunito, system-ui, sans-serif; }
-button { font: inherit; color: inherit; cursor: pointer; }
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible, input:focus-visible { outline: 4px solid var(--gold); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 [hidden] { display: none !important; }
@@ -79,7 +79,7 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 }
 
 /* ---------- pond + HUD ---------- */
-.pond { background: #25c4dc; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pond { background: #25c4dc; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pond-stage { position: absolute; inset: 0; }
 #pond { display: block; touch-action: none; }
 .pond3d { position: absolute; inset: 0; display: block; touch-action: none; }
@@ -138,14 +138,19 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
   .emotes { flex-wrap: wrap; width: 148px; }
 }
 @media (max-width: 440px) {
-  .hud-bottom { gap: 4px; padding: 4px; }
-  .hud-bottom button { min-width: 52px; padding: 3px 4px; font-size: 11px; }
+  .hud-bottom { gap: 3px; padding: 4px; width: calc(100vw - 12px); }
+  .hud-bottom button { flex: 1 1 0; min-width: 0; padding: 3px 1px; font-size: 10.5px; }
+  .hud-bottom button span { font-size: 20px; }
+  .hud-mode { font-size: 11px; padding: 5px 9px; }
+  .hint { font-size: 16px; padding: 6px 12px; }
 }
 @media (max-height: 460px) {
+  .hud-bottom button { min-height: 44px; min-width: 50px; font-size: 0; padding: 2px 6px; }
+  .hud-bottom button span { font-size: 22px; }
   .spots { top: calc(8px + var(--safe-t)); left: auto; right: calc(70px + var(--safe-r)); transform: none; }
   .hud-mode { display: none; }
   .hint { top: calc(62px + var(--safe-t)); }
-  .hud-bottom button { min-height: 50px; min-width: 56px; }
+
   .reel { width: 108px; height: 108px; bottom: calc(76px + var(--safe-b)); }
   .meter-bar { height: 40vh; }
   .distance { bottom: calc(74px + var(--safe-b)); }
@@ -218,6 +223,7 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .modal .weight { font: 400 34px "Lilita One"; }
 .modal .value { font: 900 18px Nunito; }
 .modal .row { justify-content: center; }
+.modal .arcade { justify-content: center; }
 .modal canvas { max-width: 100%; height: auto; }
 
 .banner { position: absolute; z-index: 30; left: 50%; top: 30%; transform: translate(-50%, -50%) scale(.8); opacity: 0; pointer-events: none; transition: .25s;
@@ -229,3 +235,24 @@ h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; letter-spacing
 .toast.show { opacity: 1; transform: translateX(-50%); }
 .toast.good { background: #2f8f2a; } .toast.bad { background: #b8323a; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Narrow phones: menus get one swipeable row of tabs and two cards per row (after the base rules so they win). */
+@media (max-width: 440px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -4px; margin-right: -4px; padding: 0 4px 4px; }
+  .tabs button { flex: none; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card { padding: 8px; }
+  .card canvas { width: 100% !important; height: auto !important; max-width: 120px; }
+  .card h4 { font-size: 17px; }
+  .stat { grid-template-columns: 1fr; gap: 2px; }
+  .fishrow { grid-template-columns: 64px 1fr; }
+  .fishrow canvas { width: 64px !important; height: auto !important; }
+  .fishrow .acts { grid-column: 1 / -1; justify-content: stretch; }
+  .fishrow .acts .btn { flex: 1; }
+  .panel-body { padding: 12px; }
+  .note { font-size: 14px; }
+  .panel-head { padding: 8px 8px 8px 14px; }
+  .panel-head h2 { font-size: 22px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .panel-coins { font-size: 16px; white-space: nowrap; padding: 3px 9px; }
+  .panel-hero { height: 90px; }
+}

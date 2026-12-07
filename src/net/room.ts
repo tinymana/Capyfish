@@ -6,14 +6,14 @@ import type { SpeciesId } from '../game/balance';
 import type { Snapshot } from '../game/economy';
 import { BackendError, type OnlineBackend } from './backend';
 
-export interface Member { id: string; name: string; tube: string; shirt: string; hat: string }
+export interface Member { id: string; name: string; tube: string; shirt: string; hat: string; friend?: string }
 export interface PickleInfo { id: string; state: 'wake' | 'hooked' | 'landed' | 'escaped'; hookedBy?: string; hookedName?: string; by?: string; name?: string; expiresAt?: number }
 
 /** What each player broadcasts about themselves a few times a second. */
 export interface RemoteState {
   id: string;
   name: string;
-  tube: string; shirt: string; hat: string;
+  tube: string; shirt: string; hat: string; friend?: string;
   x: number; y: number;
   mode: string;
   bobber?: [number, number] | null;

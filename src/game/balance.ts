@@ -58,7 +58,7 @@ export interface Lure {
   color: string;
 }
 
-export type CosmeticSlot = 'tube' | 'shirt' | 'hat';
+export type CosmeticSlot = 'tube' | 'shirt' | 'hat' | 'friend';
 export interface Cosmetic {
   id: string;
   slot: CosmeticSlot;
@@ -67,6 +67,8 @@ export interface Cosmetic {
   /** Main colour, accent colour, pattern colour. */
   colors: [string, string, string];
   pattern?: 'hibiscus' | 'stripes' | 'dots' | 'pineapple' | 'waves' | 'plain' | 'gold';
+  /** What this changes on the CAPY KART 3D model (src/capy3d/look.ts): species, fur, hat, outfit… */
+  capy?: Record<string, string>;
 }
 
 export const SPECIES: Species[] = [
@@ -127,18 +129,30 @@ export const COSMETICS: Cosmetic[] = [
   { id: 'tube_flamingo', slot: 'tube', name: 'Flamingo Pink', price: 90, colors: ['#ff6fb5', '#ffd1e8', '#ffffff'], pattern: 'stripes' },
   { id: 'tube_pickle', slot: 'tube', name: 'Pickle Stripe', price: 160, colors: ['#6f9a1e', '#d6ea6b', '#2f4a0c'], pattern: 'stripes' },
   { id: 'tube_gold', slot: 'tube', name: 'Golden Glam', price: 400, colors: ['#ffc21a', '#fff1a8', '#c47d00'], pattern: 'gold' },
-  // Shirts
-  { id: 'shirt_red', slot: 'shirt', name: 'Red Hibiscus Shirt', price: 0, colors: ['#e23b3b', '#ffffff', '#ffd6d6'], pattern: 'hibiscus' },
-  { id: 'shirt_pink', slot: 'shirt', name: 'Pink Hibiscus Shirt', price: 40, colors: ['#ff6fb5', '#ffffff', '#ffd1e8'], pattern: 'hibiscus' },
-  { id: 'shirt_pineapple', slot: 'shirt', name: 'Pineapple Shirt', price: 70, colors: ['#ffd23f', '#3f8f3a', '#fff3b0'], pattern: 'pineapple' },
-  { id: 'shirt_wave', slot: 'shirt', name: 'Big Wave Shirt', price: 70, colors: ['#2a8ff0', '#ffffff', '#9fd8ff'], pattern: 'waves' },
-  { id: 'shirt_lime', slot: 'shirt', name: 'Palm Leaf Shirt', price: 90, colors: ['#5fbf4a', '#ffffff', '#c8f0a8'], pattern: 'hibiscus' },
-  // Hats
-  { id: 'hat_cap', slot: 'hat', name: 'Red Capy Cap', price: 0, colors: ['#e23b3b', '#ffffff', '#f5b25a'], pattern: 'plain' },
-  { id: 'hat_straw', slot: 'hat', name: 'Straw Sun Hat', price: 50, colors: ['#e9c46a', '#b8862f', '#ff6fb5'], pattern: 'plain' },
-  { id: 'hat_flowers', slot: 'hat', name: 'Flower Crown', price: 50, colors: ['#ff6fb5', '#ffd23f', '#7ed06a'], pattern: 'plain' },
-  { id: 'hat_goggles', slot: 'hat', name: 'Swim Goggles', price: 60, colors: ['#2a5bd7', '#9fd8ff', '#ffffff'], pattern: 'plain' },
-  { id: 'hat_pickle', slot: 'hat', name: 'Pickle Shades', price: 220, colors: ['#111111', '#6f9a1e', '#ffffff'], pattern: 'plain' },
+  // Shirts (Hawaiian shirts on the CAPY KART model)
+  { id: 'shirt_red', slot: 'shirt', name: 'Red Hibiscus Shirt', price: 0, colors: ['#e8473c', '#ffffff', '#ffd6d6'], pattern: 'hibiscus', capy: { outfit: 'hawaiian', outfitColor: '#e8473c' } },
+  { id: 'shirt_pink', slot: 'shirt', name: 'Pink Hibiscus Shirt', price: 40, colors: ['#ff7eb6', '#ffffff', '#ffd1e8'], pattern: 'hibiscus', capy: { outfit: 'hawaiian', outfitColor: '#ff7eb6' } },
+  { id: 'shirt_pineapple', slot: 'shirt', name: 'Pineapple Shirt', price: 70, colors: ['#ffd23f', '#3f8f3a', '#fff3b0'], pattern: 'pineapple', capy: { outfit: 'hawaiian', outfitColor: '#ffd23f' } },
+  { id: 'shirt_wave', slot: 'shirt', name: 'Big Wave Shirt', price: 70, colors: ['#2a8ff0', '#ffffff', '#9fd8ff'], pattern: 'waves', capy: { outfit: 'hawaiian', outfitColor: '#2a8ff0' } },
+  { id: 'shirt_lime', slot: 'shirt', name: 'Palm Leaf Shirt', price: 90, colors: ['#4cbf4a', '#ffffff', '#c8f0a8'], pattern: 'hibiscus', capy: { outfit: 'hawaiian', outfitColor: '#4cbf4a' } },
+  // Hats and shades
+  { id: 'hat_cap', slot: 'hat', name: 'Red Capy Cap', price: 0, colors: ['#e23b3b', '#ffffff', '#f5b25a'], pattern: 'plain', capy: { hat: 'cap', hatColor: '#e8473c' } },
+  { id: 'hat_straw', slot: 'hat', name: 'Straw Sun Hat', price: 50, colors: ['#e9c46a', '#b8862f', '#ff6fb5'], pattern: 'plain', capy: { hat: 'straw' } },
+  { id: 'hat_flowers', slot: 'hat', name: 'Flower Crown', price: 50, colors: ['#ff6fb5', '#ffd23f', '#7ed06a'], pattern: 'plain', capy: { hat: 'flowers' } },
+  { id: 'hat_bucket', slot: 'hat', name: 'Bucket Hat', price: 60, colors: ['#2fc4b2', '#ffffff', '#2fc4b2'], pattern: 'plain', capy: { hat: 'bucket', hatColor: '#2fc4b2' } },
+  { id: 'hat_goggles', slot: 'hat', name: 'Swim Goggles', price: 60, colors: ['#2a5bd7', '#9fd8ff', '#ffffff'], pattern: 'plain', capy: { hat: 'none', glasses: 'goggles' } },
+  { id: 'hat_fish', slot: 'hat', name: 'Fish Hat', price: 150, colors: ['#ff9a1f', '#ffffff', '#2a1640'], pattern: 'plain', capy: { hat: 'fish' } },
+  { id: 'hat_pixel', slot: 'hat', name: 'Pixel Shades', price: 220, colors: ['#111111', '#6f9a1e', '#ffffff'], pattern: 'plain', capy: { hat: 'none', glasses: 'pixel' } },
+  { id: 'hat_crown', slot: 'hat', name: 'Crown', price: 500, colors: ['#ffd23f', '#e8473c', '#ffffff'], pattern: 'plain', capy: { hat: 'crown' } },
+  // Capy's friends from CAPY KART: play as any of them; every tube, shirt and hat fits.
+  { id: 'friend_capybara', slot: 'friend', name: 'Capybara', price: 0, colors: ['#a8693d', '#f3dcc0', '#3a2418'], capy: { species: 'capybara', fur: '#a8693d' } },
+  { id: 'friend_otter', slot: 'friend', name: 'Ollie the Otter', price: 400, colors: ['#7a5236', '#f6f0e4', '#2a1a12'], capy: { species: 'otter', fur: '#7a5236' } },
+  { id: 'friend_redpanda', slot: 'friend', name: 'Maple the Red Panda', price: 400, colors: ['#c8552a', '#f6f0e4', '#3a2018'], capy: { species: 'redpanda', fur: '#c8552a' } },
+  { id: 'friend_axolotl', slot: 'friend', name: 'Lottie the Axolotl', price: 400, colors: ['#ffb3c9', '#ff8fb0', '#7a4be0'], capy: { species: 'axolotl', fur: '#ffb3c9' } },
+  { id: 'friend_koala', slot: 'friend', name: 'Kobi the Koala', price: 400, colors: ['#9aa0a8', '#f6f0e4', '#2a1a12'], capy: { species: 'koala', fur: '#9aa0a8' } },
+  { id: 'friend_frog', slot: 'friend', name: 'Ribbit the Frog', price: 400, colors: ['#5fbf4a', '#d8f0a0', '#2a1a12'], capy: { species: 'frog', fur: '#5fbf4a' } },
+  { id: 'friend_penguin', slot: 'friend', name: 'Pip the Penguin', price: 400, colors: ['#2b2d42', '#f6f0e4', '#ff9a1f'], capy: { species: 'penguin', fur: '#2b2d42' } },
+  { id: 'friend_duck', slot: 'friend', name: 'Puddles the Duck', price: 400, colors: ['#ffd23f', '#ffffff', '#ff9a1f'], capy: { species: 'duck', fur: '#ffd23f' } },
 ];
 
 export const SETTINGS = {
@@ -163,7 +177,7 @@ export const SETTINGS = {
   roomSize: 8,
 };
 
-export const STARTER = { rod: 'twig', lure: 'worm', tube: 'tube_hibiscus', shirt: 'shirt_red', hat: 'hat_cap' } as const;
+export const STARTER = { rod: 'twig', lure: 'worm', tube: 'tube_hibiscus', shirt: 'shirt_red', hat: 'hat_cap', friend: 'friend_capybara' } as const;
 
 export const BALANCE = { SPECIES, SPOTS, RODS, LURES, COSMETICS, SETTINGS, STARTER };
 

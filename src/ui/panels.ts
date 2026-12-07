@@ -78,7 +78,7 @@ let shopTab: ShopTab = 'rod';
 
 export function shopPanel(ctx: PanelCtx): HTMLElement {
   const b = ctx.backend(); const p = b.state;
-  const tabs: [ShopTab, string][] = [['rod', 'Rods'], ['lure', 'Lures'], ['tube', 'Inner tubes'], ['shirt', 'Shirts'], ['hat', 'Hats']];
+  const tabs: [ShopTab, string][] = [['rod', 'Rods'], ['lure', 'Lures'], ['friend', 'Capy’s Friends'], ['tube', 'Inner tubes'], ['shirt', 'Shirts'], ['hat', 'Hats']];
   const tabBar = h('div', { class: 'tabs', role: 'tablist' }, tabs.map(([id, label]) => {
     const t = h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === shopTab) }, label);
     t.addEventListener('click', () => { shopTab = id; ctx.rerender(); });
@@ -100,13 +100,13 @@ function bar(label: string, v: number, max: number, cur: number, unit = '') {
 function shopCard(id: string, tab: ShopTab, ctx: PanelCtx): HTMLElement {
   const b = ctx.backend(); const p = b.state;
   const owned = p.owned.includes(id);
-  const equipped = [p.rod, p.lure, p.tube, p.shirt, p.hat].includes(id);
+  const equipped = [p.rod, p.lure, p.tube, p.shirt, p.hat, p.friend].includes(id);
   const block = purchaseBlock(p, id);
   let price = 0; let name = ''; let body: (HTMLElement | string)[] = [];
   let preview: HTMLElement;
   if (tab === 'rod') {
     const r = rodById(id); const cur = rodById(p.rod); price = r.price; name = r.name;
-    preview = lookPreview({ tube: p.tube, shirt: p.shirt, hat: p.hat }, 120, r.color);
+    preview = lookPreview({ tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }, 120, r.color);
     body = [h('div', { class: 'sub' }, r.blurb), bar('Control', r.control, 2, cur.control), bar('Reel power', r.power, 2, cur.power), bar('Handles', r.capacity, 150, cur.capacity, ' lb')];
   } else if (tab === 'lure') {
     const l = lureById(id); price = l.price; name = l.name;
@@ -118,9 +118,11 @@ function shopCard(id: string, tab: ShopTab, ctx: PanelCtx): HTMLElement {
     body = [h('div', { class: 'sub' }, l.blurb), h('div', { class: 'badges' }, (fx.length ? fx : ['No favourites']).map((t) => h('span', { class: 'badge blue' }, t)))];
   } else {
     const c = cosmeticById(id)!; price = c.price; name = c.name;
-    const look = { tube: p.tube, shirt: p.shirt, hat: p.hat, [tab]: id };
+    const look = { tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend, [tab]: id };
     preview = lookPreview(look, 120, rodById(p.rod).color);
-    body = [h('div', { class: 'sub' }, 'Just for looks. Friends see it in online ponds.')];
+    body = [h('div', { class: 'sub' }, tab === 'friend'
+      ? 'From CAPY KART. Fish as this friend; every tube, shirt and hat fits.'
+      : 'Just for looks. Friends see it in online ponds.')];
   }
   let button: HTMLButtonElement;
   if (equipped) button = h('button', { class: 'btn', type: 'button', disabled: true }, '✓ Equipped');
@@ -227,7 +229,7 @@ export function snapshotCanvas(s: Snapshot, width = 420): HTMLCanvasElement {
   s.members.slice(0, 8).forEach((m, i) => {
     const x = width * ((i + 1) / (Math.min(n, 8) + 1));
     const y = hgt * (0.8 + (i % 2) * 0.06);
-    drawCapy(g, x, y, sc * (n > 4 ? 0.55 : 0.7), { tube: m.tube, shirt: m.shirt, hat: m.hat }, { happy: true, facing: x < width / 2 ? 1 : -1, net: m.name === s.helper, rodColor: m.name === s.landedBy ? '#ffc21a' : null });
+    drawCapy(g, x, y, sc * (n > 4 ? 0.55 : 0.7), { tube: m.tube, shirt: m.shirt, hat: m.hat, friend: m.friend }, { happy: true, facing: x < width / 2 ? 1 : -1, net: m.name === s.helper, rodColor: m.name === s.landedBy ? '#ffc21a' : null });
   });
   g.fillStyle = 'rgba(42,22,64,.75)'; g.fillRect(0, 0, width, 26 * sc);
   g.fillStyle = '#fff'; g.font = `900 ${Math.round(14 * sc)}px Nunito`; g.textAlign = 'center';

@@ -3,7 +3,7 @@
 import { SPECIES, type SpeciesId, type SpotId } from '../game/balance';
 import {
   applyLanding, buyItem, equipItem, ERROR_TEXT, GameError, newPlayer, rollBite, sellAll, sellFish, setDisplayed,
-  soloPickleChance, livewell, type FishItem, type PlayerState, type Snapshot,
+  soloPickleChance, livewell, upgradeSave, type FishItem, type PlayerState, type Snapshot,
 } from '../game/economy';
 import { SETTINGS } from '../game/balance';
 import { uuid } from '../game/ids';
@@ -93,6 +93,7 @@ export class OfflineBackend extends Base implements Backend {
     let s: OfflineSave | null = null;
     try { s = JSON.parse(localStorage.getItem(OFFLINE_KEY) ?? 'null'); } catch { s = null; }
     this.save = s?.v === 1 ? s : { v: 1, player: newPlayer(uuid(), 'Capy'), bite: null, records: {} };
+    upgradeSave(this.save.player);
     this.persist();
   }
   get state() { return this.save.player; }
@@ -126,7 +127,7 @@ export class OfflineBackend extends Base implements Backend {
       const p = this.state;
       const snapshot: Snapshot | undefined = b.pickle ? {
         id: b.biteId, weight: b.weight, at: Date.now(), landedBy: p.name, solo: true,
-        members: [{ name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat }],
+        members: [{ name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }],
       } : undefined;
       const r = applyLanding(p, b, uuid(), Date.now(), snapshot);
       const improved = r.fish.weight > (this.save.records[b.species] ?? 0);
@@ -180,7 +181,7 @@ export class OnlineBackend extends Base implements Backend {
 
   private take(raw: unknown) {
     const s = raw as PlayerState;
-    this.state = { ...s, fish: s.fish ?? [], journal: s.journal ?? {} };
+    this.state = upgradeSave({ ...s, fish: s.fish ?? [], journal: s.journal ?? {} });
     this.emit();
   }
 

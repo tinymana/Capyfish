@@ -9,7 +9,7 @@ import { EMOTES, Session } from './game/session';
 import { OfflineBackend, type Backend, type CastInfo, type LandInfo } from './net/backend';
 import { connectOnline, ONLINE_HELP, onlineConfigured, type OnlineStatus } from './net/supabase';
 import { Room, type Member } from './net/room';
-import { fishPreview } from './render/art';
+import { fishPreview, loadModels, modelsReady } from './render/art';
 import { $, h, toast } from './ui/dom';
 import { aquariumPanel, journalPanel, marketPanel, recordsPanel, shopPanel, snapshotCanvas, snapshotCaption, stopTank, type PanelCtx } from './ui/panels';
 import { isMuted, setMuted, sfx } from './audio';
@@ -52,7 +52,26 @@ const hud = {
   message: (t: string, k: 'info' | 'good' | 'bad' = 'info') => toast(t, k),
   banner: (t: string, ms = 2600) => banner(t, ms),
 };
-const session = new Session(canvas, getOffline(), hud);
+const stage = $('.pond-stage');
+const session = new Session(canvas, getOffline(), hud, stage);
+
+// Load the CAPY KART 3D models and pond in the background; the 2D pond is used until then
+// (and if the device has no WebGL).
+let pond3dStarted = false;
+void loadModels().then(() => {
+  refreshPanel();
+  if (!modelsReady() || pond3dStarted) return;
+  pond3dStarted = true;
+  void import('./render/pond3d').then(({ Pond3D }) => {
+    try {
+      const c3 = document.createElement('canvas');
+      c3.className = 'pond3d';
+      stage.appendChild(c3);
+      session.setRenderer(new Pond3D(c3));
+      canvas.style.display = 'none';
+    } catch (e) { console.warn('3D pond unavailable, using 2D', e); }
+  });
+});
 
 function showTitle() {
   session.stop();
@@ -166,13 +185,13 @@ function updateHud(s: Session) {
 function escapeHtml(t: string) { return t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`); }
 
 // pointer + keyboard input
-canvas.addEventListener('pointerdown', (e) => {
-  const r = canvas.getBoundingClientRect();
-  if (session.mode === 'bite' || session.mode === 'fight') { session.press(); canvas.setPointerCapture(e.pointerId); updateHud(session); return; }
-  session.tap(e.clientX - r.left, e.clientY - r.top);
+stage.addEventListener('pointerdown', (e) => {
+  const r = stage.getBoundingClientRect();
+  if (session.mode === 'bite' || session.mode === 'fight') { session.press(); stage.setPointerCapture(e.pointerId); updateHud(session); return; }
+  session.tapScreen(e.clientX - r.left, e.clientY - r.top);
 });
 const releaseAll = () => { session.release(); reelBtn.classList.remove('on'); };
-for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) canvas.addEventListener(ev, releaseAll);
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) stage.addEventListener(ev, releaseAll);
 reelBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); reelBtn.setPointerCapture(e.pointerId); session.press(); reelBtn.classList.add('on'); });
 for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) reelBtn.addEventListener(ev, releaseAll);
 reelBtn.addEventListener('contextmenu', (e) => e.preventDefault());

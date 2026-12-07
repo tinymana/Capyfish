@@ -15,7 +15,7 @@ export interface Snapshot {
   landedBy: string;
   helper?: string;
   solo: boolean;
-  members: { name: string; tube: string; shirt: string; hat: string }[];
+  members: { name: string; tube: string; shirt: string; hat: string; friend?: string }[];
 }
 
 export interface FishItem {
@@ -46,6 +46,7 @@ export interface PlayerState {
   tube: string;
   shirt: string;
   hat: string;
+  friend: string;
   owned: string[];
   fish: FishItem[];
   journal: Partial<Record<SpeciesId, JournalEntry>>;
@@ -56,8 +57,8 @@ export interface BiteRoll { species: SpeciesId; weight: number }
 export function newPlayer(id: string, name: string): PlayerState {
   return {
     id, name, coins: SETTINGS.startCoins,
-    rod: STARTER.rod, lure: STARTER.lure, tube: STARTER.tube, shirt: STARTER.shirt, hat: STARTER.hat,
-    owned: [STARTER.rod, STARTER.lure, STARTER.tube, STARTER.shirt, STARTER.hat],
+    rod: STARTER.rod, lure: STARTER.lure, tube: STARTER.tube, shirt: STARTER.shirt, hat: STARTER.hat, friend: STARTER.friend,
+    owned: [STARTER.rod, STARTER.lure, STARTER.tube, STARTER.shirt, STARTER.hat, STARTER.friend],
     fish: [], journal: {},
   };
 }
@@ -250,3 +251,12 @@ export function rankOf(rows: RecordRow[], playerId: string): number | null {
 // Handy for UI lists.
 export const ALL_SHOP_ITEMS = [...RODS.map((r) => r.id), ...LURES.map((l) => l.id), ...COSMETICS.map((c) => c.id)];
 export const SPECIES_IDS = SPECIES.map((s) => s.id);
+
+/** Fills in anything an older save is missing (e.g. the friend slot added in 0.2). */
+export function upgradeSave(p: PlayerState): PlayerState {
+  if (!p.friend) p.friend = STARTER.friend;
+  if (!p.owned.includes(STARTER.friend)) p.owned.push(STARTER.friend);
+  if (p.hat === 'hat_pickle') p.hat = 'hat_pixel';
+  p.owned = p.owned.map((id) => (id === 'hat_pickle' ? 'hat_pixel' : id));
+  return p;
+}

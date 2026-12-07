@@ -64,8 +64,18 @@ export interface Scene {
 
 const SPOT_NAMES: Record<SpotId, string> = { dock: 'Dock', lily: 'Lily Pads', waterfall: 'Waterfall' };
 
-export class PondRenderer {
+/** What the pond needs from a renderer: the 2D fallback below, or the 3D one in pond3d.ts. */
+export interface PondView {
+  layout: Layout;
+  resize(w: number, h: number): void;
+  draw(scene: Scene): void;
+  /** Screen point (CSS px) → layout point, for taps. */
+  toLayout(x: number, y: number): [number, number] | null;
+}
+
+export class PondRenderer implements PondView {
   layout!: Layout;
+  toLayout(x: number, y: number): [number, number] { return [x, y]; }
   private bg: HTMLCanvasElement = document.createElement('canvas');
   private ctx: CanvasRenderingContext2D;
   private dpr = 1;

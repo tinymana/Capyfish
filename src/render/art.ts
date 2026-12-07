@@ -1,7 +1,24 @@
 // Hand-drawn (code-drawn) Capy Fish characters in the chunky faceted style of the key art.
 import { cosmeticById, speciesById, type SpeciesId } from '../game/balance';
+import { capyLookOf, tubeStyleOf } from './looks';
 
-export interface Look { tube: string; shirt: string; hat: string }
+export interface Look { tube: string; shirt: string; hat: string; friend?: string }
+
+// The CAPY KART 3D models load in the background (three.js); until then, and on devices without
+// WebGL, the hand-drawn 2D versions below are used.
+type Sprites = typeof import('../capy3d/sprites');
+let sprites: Sprites | null = null;
+let spritesFailed = false;
+const readyCbs: (() => void)[] = [];
+export function loadModels(): Promise<void> {
+  return import('../capy3d/sprites').then((m) => {
+    sprites = m;
+    if (!m.capySprite({}, tubeStyleOf('tube_hibiscus'), 'idle')) { sprites = null; spritesFailed = true; }
+    readyCbs.splice(0).forEach((cb) => cb());
+  }).catch(() => { spritesFailed = true; });
+}
+export const onModelsReady = (cb: () => void) => { if (sprites || spritesFailed) cb(); else readyCbs.push(cb); };
+export const modelsReady = () => !!sprites;
 export interface CapyPose {
   facing?: 1 | -1;
   puff?: number;          // 0–1 puffed cheeks under strain
@@ -124,6 +141,10 @@ function drawHat(ctx: CanvasRenderingContext2D, s: number, hatId: string, f: num
 
 /** Capybara in its tube at (x, y) = centre of the tube. Scale s ≈ 1 at 700px-tall screens. */
 export function drawCapy(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, look: Look, pose: CapyPose = {}): { rodTip: [number, number] } {
+  if (sprites) {
+    const sp = sprites.capySprite(capyLookOf(look), tubeStyleOf(look.tube), pose.happy ? 'happy' : (pose.puff ?? 0) > 0.35 ? 'puff' : 'idle');
+    if (sp) return drawCapySprite(ctx, x, y, s, sp, pose);
+  }
   const f = pose.facing ?? 1;
   const bob = (pose.bob ?? 0) * s;
   ctx.save();
@@ -201,8 +222,51 @@ export function drawCapy(ctx: CanvasRenderingContext2D, x: number, y: number, s:
   return { rodTip: [x + tip[0], y + bob - 6 * s + tip[1]] };
 }
 
+function drawCapySprite(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, sp: import('../capy3d/sprites').Sprite, pose: CapyPose): { rodTip: [number, number] } {
+  const f = pose.facing ?? 1;
+  const k = (68 * s) / sp.ppu; // tube about the same size as the 2D drawing
+  const bob = (pose.bob ?? 0) * s;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.globalAlpha = 0.25; ellipse(ctx, 0, 6 * s, 62 * s, 22 * s, '#0b5e7a'); ctx.globalAlpha = 1;
+  if (pose.splash) { ctx.translate(0, -pose.splash * 14 * s); ctx.rotate(pose.splash * -0.6 * f); }
+  ctx.scale(f * k, k);
+  ctx.drawImage(sp.canvas, -sp.anchor[0], -sp.anchor[1]);
+  const px = sp.paw[0] - sp.anchor[0], py = sp.paw[1] - sp.anchor[1];
+  ctx.restore();
+  const bx = x + f * px * k, by = y + bob + py * k;
+  let tip: [number, number] = [bx, by];
+  if (pose.net) {
+    ctx.save();
+    ctx.strokeStyle = '#ffc21a'; ctx.lineWidth = 4 * s; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + f * 34 * s, by - 52 * s); ctx.stroke();
+    ctx.strokeStyle = '#8a3fd1'; ctx.lineWidth = 3.5 * s; ctx.beginPath(); ctx.ellipse(bx + f * 42 * s, by - 64 * s, 14 * s, 11 * s, -0.4 * f, 0, 7); ctx.stroke();
+    ctx.restore();
+  } else if (pose.rodColor && !pose.splash) {
+    const bend = (pose.rodBend ?? 0) * 0.9;
+    const tx = bx + f * (60 - bend * 18) * s, ty = by - (62 - bend * 34) * s;
+    ctx.save(); ctx.lineCap = 'round';
+    for (const [w, c] of [[7, OL], [4, pose.rodColor]] as const) {
+      ctx.strokeStyle = c; ctx.lineWidth = w * s;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + f * 40 * s, by - 52 * s, tx, ty); ctx.stroke();
+    }
+    ctx.restore();
+    tip = [tx, ty];
+  }
+  return { rodTip: tip };
+}
+
 /** A faceted fish, nose pointing right (flip = -1 for left). Length in px. */
 export function drawFish(ctx: CanvasRenderingContext2D, x: number, y: number, len: number, species: SpeciesId, opts: { flip?: number; wiggle?: number; alpha?: number; angle?: number } = {}) {
+  const pic = sprites?.fishSprite(species);
+  if (pic) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(opts.angle ?? 0); ctx.scale((opts.flip ?? 1) * len / 206, len / 206);
+    ctx.rotate(Math.sin(opts.wiggle ?? 0) * 0.04);
+    ctx.globalAlpha = opts.alpha ?? 1;
+    ctx.drawImage(pic, -128, -128);
+    ctx.restore();
+    return;
+  }
   const sp = speciesById(species);
   const [body, dark, belly] = sp.colors;
   const L = len, H = len * (species === 'sunfish' ? 0.62 : species === 'mud_catfish' ? 0.32 : species === 'big_pickle' ? 0.55 : 0.42);

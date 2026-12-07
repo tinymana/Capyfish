@@ -3,7 +3,7 @@ import { rodById, speciesById, type SpotId } from './balance';
 import { Fight } from './fight';
 import type { Backend, CastInfo, LandInfo } from '../net/backend';
 import type { Member, PickleInfo, RemoteState, Room } from '../net/room';
-import { PondRenderer, type Scene, type SceneCapy } from '../render/pond';
+import { PondRenderer, type PondView, type Scene, type SceneCapy } from '../render/pond';
 import type { Look } from '../render/art';
 import { sfx } from '../audio';
 
@@ -22,7 +22,7 @@ interface Remote { st: RemoteState; x: number; y: number; seen: number; emote: {
 export const EMOTES = ['🎉', '👏', '🐟', '😎', '💦', '🙌'];
 
 export class Session {
-  readonly renderer: PondRenderer;
+  renderer: PondView;
   mode: Mode = 'idle';
   spot: SpotId = 'dock';
   selected = 1;
@@ -61,11 +61,26 @@ export class Session {
   private running = false;
   private lapPhase = 0;
 
-  constructor(canvas: HTMLCanvasElement, public backend: Backend, private hud: SessionHud) {
+  constructor(canvas: HTMLCanvasElement, public backend: Backend, private hud: SessionHud, private stage: HTMLElement) {
     this.renderer = new PondRenderer(canvas);
   }
 
-  get look(): Look { const p = this.backend.state; return { tube: p.tube, shirt: p.shirt, hat: p.hat }; }
+  /** Swap in another renderer (the 3D pond once three.js has loaded), keeping everyone in place. */
+  setRenderer(view: PondView) {
+    const old = this.renderer.layout;
+    this.renderer = view;
+    const r = this.stage.getBoundingClientRect();
+    view.resize(Math.max(320, r.width || innerWidth), Math.max(320, r.height || innerHeight));
+    if (old) this.remap(old);
+  }
+
+  /** Screen tap (CSS px) → pond. */
+  tapScreen(x: number, y: number) {
+    const p = this.renderer.toLayout(x, y);
+    return p ? this.tap(p[0], p[1]) : false;
+  }
+
+  get look(): Look { const p = this.backend.state; return { tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }; }
   get L() { return this.renderer.layout; }
   get finalStretch() { return !!this.fight?.finalStretch; }
   get onlineRoom() { return this.room?.code ?? null; }
@@ -90,17 +105,19 @@ export class Session {
   stop() { this.running = false; cancelAnimationFrame(this.raf); this.release(); }
 
   resize() {
-    const c = this.renderer['canvas'] as HTMLCanvasElement;
-    const r = c.parentElement!.getBoundingClientRect();
+    const r = this.stage.getBoundingClientRect();
     const oldL = this.renderer.layout;
     this.renderer.resize(Math.max(320, r.width), Math.max(320, r.height));
-    if (oldL) {
-      // Keep everyone at the same place relative to the pond.
-      const fx = (p: [number, number]): [number, number] => [p[0] / oldL.w * this.L.w, p[1] / oldL.h * this.L.h];
-      this.pos = fx(this.pos); this.target = fx(this.target);
-      if (this.bobber) [this.bobber.x, this.bobber.y] = fx([this.bobber.x, this.bobber.y]);
-      this.castTo = fx(this.castTo);
-    }
+    if (oldL) this.remap(oldL);
+  }
+
+  /** Keep everyone at the same place relative to the pond when the layout changes. */
+  private remap(oldL: { w: number; h: number }) {
+    const fx = (p: [number, number]): [number, number] => [p[0] / oldL.w * this.L.w, p[1] / oldL.h * this.L.h];
+    this.pos = fx(this.pos); this.target = fx(this.target);
+    if (this.bobber) [this.bobber.x, this.bobber.y] = fx([this.bobber.x, this.bobber.y]);
+    this.castTo = fx(this.castTo);
+    if (this.mode === 'idle' || this.mode === 'paddling') this.target = [...this.L.spots[this.spot].park];
   }
 
   // ------------------------------------------------------------ input
@@ -434,7 +451,7 @@ export class Session {
     const fr = (x: number, y: number): [number, number] => [x / L.w, y / L.h];
     const fishing = this.mode === 'fight' && this.fight;
     const msg: RemoteState = {
-      id: p.id, name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat,
+      id: p.id, name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend,
       x: this.pos[0] / L.w, y: this.pos[1] / L.h, mode: this.mode,
       bobber: this.bobber && !fishing ? fr(this.bobber.x, this.bobber.y) : null,
       fish: fishing ? fr(this.fishTrail.x, this.fishTrail.y) : null,
@@ -475,7 +492,7 @@ export class Session {
     for (const r of this.remotes.values()) {
       const st = r.st;
       capys.push({
-        id: st.id, name: st.name, me: false, look: { tube: st.tube, shirt: st.shirt, hat: st.hat }, x: r.x, y: r.y,
+        id: st.id, name: st.name, me: false, look: { tube: st.tube, shirt: st.shirt, hat: st.hat, friend: st.friend }, x: r.x, y: r.y,
         pose: {
           facing: st.fish ? (st.fish[0] * L.w >= r.x ? 1 : -1) : st.bobber ? (st.bobber[0] * L.w >= r.x ? 1 : -1) : 1,
           puff: Math.max(0, ((st.tension ?? 0) - 0.55) * 2.2), rodColor: st.mode === 'netting' ? null : '#c98a4b',

@@ -6,6 +6,7 @@ The original brief is in [`BRIEF.md`](BRIEF.md). Player-facing dev notes live in
 
 ## What's in it
 
+- **Capy Kart art style.** The pond is 3D (three.js) in Capy Kart's low-poly look, with the same capybara model and friends (`src/capy3d/`, copied from tinymana/capykart). It falls back to a 2D drawing if WebGL isn't available.
 - **One pond, three spots.** Dock (Sunfish, Pebble Perch), Lily Pads (Lily Carp, Mud Catfish, rare Golden Koi), Waterfall (Rainbow Darter, Splash Bass). Big Pickle is a pond-wide event.
 - **Fishing.** Tap a glowing ripple to cast, wait for the bobber to dip, then press and hold to reel. The line meter (colour, a red striped danger zone and an OK / CAREFUL / LET GO! label) and the capy's puffed cheeks warn you before the line snaps. Heavy fish make runs and tow your tube. A snap gives you a big splash, and you can cast again straight away.
 - **Fish Market.** Sell one fish or every ordinary livewell fish at once. "Sell all" never sells aquarium fish or trophies. Selling never touches the journal or the records.
@@ -54,7 +55,7 @@ To set up a fresh project:
 2. Run the migrations in `supabase/migrations/` in order (SQL editor, `supabase db push`, or the Supabase MCP).
 3. Put the project URL and **publishable** key in `.env.production` (both are public by design; no secret key is ever used by the game).
 
-When balance changes, run `npm run balance:sql` and apply the regenerated `*_capyfish_balance.sql` migration so the server rolls and prices fish the same way. A test fails if you forget.
+When balance changes, run `npm run balance:sql` and run the regenerated `supabase/balance.sql` in Supabase so the server rolls and prices fish the same way. A test fails if you forget.
 
 ## Website and GitHub Pages
 
@@ -69,7 +70,9 @@ src/game/balance.ts    shared balance data (single source of truth)
 src/game/economy.ts    pure rules: rolls, prices, selling, display, buying, records ordering
 src/game/fight.ts      the reel-in fight simulation (seeded, tested)
 src/game/session.ts    the pond: casting, bites, fights, towing, net assists, Big Pickle, friends
-src/render/            code-drawn pond, capybaras, fish
+src/render/pond3d.ts   the 3D pond (Capy Kart style)
+src/capy3d/            Capy Kart's capybara + friends model, palms, low-poly fish, menu pictures
+src/render/            2D fallback pond, overlays
 src/net/backend.ts     Offline Practice + Online backends behind one interface
 src/net/room.ts        online ponds: membership RPCs + private Realtime channel
 src/ui/panels.ts       market, tackle shop, aquarium, journal, records

@@ -1,9 +1,9 @@
 // Writes the balance migration from src/game/balance.ts so the server rolls and prices fish exactly
-// like Offline Practice. Run: npm run balance:sql   (then apply the migration to Supabase).
+// like Offline Practice. Run: npm run balance:sql, then run supabase/balance.sql in Supabase.
 import { writeFileSync } from 'node:fs';
 import { BALANCE } from '../src/game/balance';
 
-export const BALANCE_SQL_PATH = 'supabase/migrations/20261207000200_capyfish_balance.sql';
+export const BALANCE_SQL_PATH = 'supabase/balance.sql';
 
 export function balanceSql(): string {
   const json = JSON.stringify(BALANCE).replace(/'/g, "''");

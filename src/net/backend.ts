@@ -247,7 +247,8 @@ export class OnlineBackend extends Base implements Backend {
   async refresh() { this.take(await this.rpc('capyfish_state', {})); }
 
   async cast(spot: SpotId, room?: string | null, pond: PondId = 'tropical'): Promise<CastInfo> {
-    return this.rpc<CastInfo>('capyfish_cast', { p_spot: spot, p_room: room ?? null, p_pond: pond }, { op: true });
+    // p_pond is only sent for the lagoon, so tropical casts also work against an older database.
+    return this.rpc<CastInfo>('capyfish_cast', { p_spot: spot, p_room: room ?? null, ...(pond !== 'tropical' ? { p_pond: pond } : {}) }, { op: true });
   }
   daily() { return this.rpc<DailyView>('capyfish_daily', {}); }
   async claimDaily(idx: number) {

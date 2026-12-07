@@ -5,6 +5,7 @@ do $$
 declare
   a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid();
   out text := ''; r jsonb; r2 jsonb; op uuid; bite uuid; ch jsonb; coins0 int; sp text; w int; lw timestamptz;
+  other_idx int := (select min(i) from generate_series(0, 18) i where not (i = any (capyfish._daily_picks(capyfish._day(now())))));
   as_user text := 'request.jwt.claims';
 begin
   insert into auth.users (id, aud, role, is_anonymous, created_at, updated_at) values
@@ -53,7 +54,7 @@ begin
   out := out || format(E'claim "%s": +%s coins (expected %s), replay +%s, balance %s -> %s\n', ch->>'id', r->>'coins', ch->>'reward', r2->>'coins', coins0, r2->'state'->>'coins');
   begin perform public.capyfish_daily_claim((ch->>'idx')::int, gen_random_uuid()); out := out || E'FAIL claimed twice\n';
   exception when others then out := out || format(E'ok second claim rejected (%s)\n', sqlerrm); end;
-  begin perform public.capyfish_daily_claim(((select array_agg(i) from generate_series(0, 18) i where not (i = any (capyfish._daily_picks(capyfish._day(now()))))))[1], gen_random_uuid());
+  begin perform public.capyfish_daily_claim(other_idx, gen_random_uuid());
     out := out || E'FAIL claimed a challenge that isn''t today''s\n';
   exception when others then out := out || format(E'ok not-today''s challenge rejected (%s)\n', sqlerrm); end;
 

@@ -3,7 +3,8 @@ import '@fontsource/lilita-one/latin-400.css';
 import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-900.css';
 import './style.css';
-import { SPECIES, speciesById, type SpotId } from './game/balance';
+import { PONDS, SETTINGS, SPECIES, speciesById, type SpotId } from './game/balance';
+import { lagoonOpen, speciesCaught } from './game/economy';
 import { formatWeight, type Snapshot } from './game/economy';
 import { EMOTES, Session } from './game/session';
 import { OfflineBackend, type Backend, type CastInfo, type LandInfo } from './net/backend';
@@ -11,7 +12,7 @@ import { connectOnline, ONLINE_HELP, onlineConfigured, type OnlineStatus } from 
 import { Room, type Member } from './net/room';
 import { fishPreview, loadModels, modelsReady } from './render/art';
 import { $, h, toast } from './ui/dom';
-import { aquariumPanel, journalPanel, marketPanel, recordsPanel, shopPanel, snapshotCanvas, snapshotCaption, stopTank, type PanelCtx } from './ui/panels';
+import { aquariumPanel, eventsPanel, journalPanel, marketPanel, recordsPanel, shopPanel, snapshotCanvas, snapshotCaption, stopTank, type PanelCtx } from './ui/panels';
 import { isMuted, music, setMuted, sfx } from './audio';
 
 const ICONS: Record<string, string> = {
@@ -42,7 +43,7 @@ let roomStatus: 'connected' | 'reconnecting' | 'closed' | null = null;
 
 const hud = {
   update: (s: Session) => updateHud(s),
-  result: (info: LandInfo, cast: CastInfo) => showResult(info, cast),
+  result: (info: LandInfo, cast: CastInfo) => { showResult(info, cast); window.setTimeout(() => void checkEvents(true), 600); },
   snapped: (cast: CastInfo, why: 'snapped' | 'escaped') => {
     const sp = speciesById(cast.species);
     toast(why === 'snapped'
@@ -134,6 +135,7 @@ async function retryOnline() {
 }
 
 function afterOnline() {
+  void checkEvents();
   if (online?.ok) online.backend.subscribe(() => { updateHud(session); refreshPanel(); updateStatus(); });
   if (!session['running']) session.backend = backend();
   updateStatus();
@@ -151,7 +153,22 @@ function updateHud(s: Session) {
   $('#hud-mode').innerHTML = room
     ? `<b>POND ${room.code}</b> · ${room.members.length}/8${roomStatus === 'reconnecting' ? ' · reconnecting…' : ''}`
     : s.backend.mode === 'online' ? `<b>ONLINE</b> · ${escapeHtml(p.name)}` : '<b>OFFLINE PRACTICE</b>';
-  document.querySelectorAll<HTMLButtonElement>('#spots button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.spot === s.spot)));
+  const pondInfo = PONDS[s.pond];
+  const icons: Record<string, string> = s.pond === 'lagoon' ? { dock: '🌙', lily: '🪸', waterfall: '✨' } : { dock: '⚓', lily: '🪷', waterfall: '💧' };
+  document.querySelectorAll<HTMLButtonElement>('#spots button').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.spot === s.spot));
+    const label = `${icons[b.dataset.spot!]} ${pondInfo.spots[b.dataset.spot as SpotId].name}`;
+    if (b.textContent !== label) b.textContent = label;
+  });
+  const chip = $('#pond-chip');
+  const other = s.pond === 'tropical' ? 'lagoon' : 'tropical';
+  const open = other === 'tropical' || lagoonOpen(p);
+  const chipText = other === 'lagoon'
+    ? (open ? '🌙 Go to Moonlight Lagoon' : `🔒 Lagoon: ${speciesCaught(p)}/${SETTINGS.lagoonUnlock} species`)
+    : '🌴 Back to Tropical Pond';
+  if (chip.textContent !== chipText) chip.textContent = chipText;
+  chip.classList.toggle('night', s.pond === 'lagoon');
+  chip.hidden = s.mode === 'fight' || s.mode === 'landing';
   const hint = $('#hint');
   const f = s.fight?.s;
   let text = ''; let cls = '';
@@ -228,6 +245,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.key === 'Enter') releaseAll(); });
 
 document.querySelectorAll<HTMLButtonElement>('#spots button').forEach((b) => b.addEventListener('click', () => { sfx.tap(); session.setSpot(b.dataset.spot as SpotId); }));
+$('#pond-chip').addEventListener('click', () => { sfx.tap(); session.setPond(session.pond === 'tropical' ? 'lagoon' : 'tropical'); updateHud(session); });
 document.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach((b) => b.addEventListener('click', () => openPanel(b.dataset.panel as PanelId)));
 $('#btn-home').addEventListener('click', () => { sfx.tap(); showTitle(); });
 $('#btn-mute').addEventListener('click', () => { setMuted(!isMuted()); updateStatus(); });
@@ -242,6 +260,7 @@ title.addEventListener('click', (e) => {
   else if (act === 'friends') openPanel('friends');
   else if (act === 'aquarium') openPanel('aquarium');
   else if (act === 'records') openPanel('records');
+  else if (act === 'events') openPanel('events');
   else if (act === 'journal') openPanel('journal');
   else if (act === 'shop') openPanel('shop');
   else if (act === 'mute') { setMuted(!isMuted()); updateStatus(); }
@@ -250,7 +269,7 @@ title.addEventListener('click', (e) => {
 
 // ------------------------------------------------------------------ panels
 
-type PanelId = 'market' | 'shop' | 'aquarium' | 'journal' | 'records' | 'friends';
+type PanelId = 'market' | 'shop' | 'aquarium' | 'journal' | 'records' | 'friends' | 'events';
 let openId: PanelId | null = null;
 const PANELS: Record<PanelId, { title: string; color: string; render: (c: PanelCtx) => HTMLElement }> = {
   market: { title: 'Fish Market', color: 'gold', render: marketPanel },
@@ -258,6 +277,7 @@ const PANELS: Record<PanelId, { title: string; color: string; render: (c: PanelC
   aquarium: { title: 'Aquarium', color: '', render: aquariumPanel },
   journal: { title: 'Fishing Journal', color: 'green', render: journalPanel },
   records: { title: 'Records', color: 'gold', render: recordsPanel },
+  events: { title: 'Events', color: 'green', render: (c) => eventsPanel(c, () => void checkEvents()) },
   friends: { title: 'Fish with Friends', color: 'purple', render: () => friendsPanel() },
 };
 const panelCtx: PanelCtx = {
@@ -289,7 +309,25 @@ function refreshPanel() {
   $('#panel-coins').textContent = `🪙 ${backend().state.coins}`;
   updateHud(session);
 }
-function closePanel() { openId = null; stopTank(); $('#panel').hidden = true; if (!title.hidden) updateStatus(); }
+function closePanel() { openId = null; stopTank(); $('#panel').hidden = true; if (!title.hidden) updateStatus(); void checkEvents(); }
+
+// A red dot on Events when a daily challenge or a tournament prize is ready to collect.
+let lastDone = -1;
+async function checkEvents(announce = false) {
+  try {
+    const b = backend();
+    const d = await b.daily();
+    const ready = d.challenges.filter((c) => c.done && !c.claimed).length;
+    const done = d.challenges.filter((c) => c.done).length;
+    if (announce && lastDone >= 0 && done > lastDone) toast('Daily challenge complete! Collect your coins in Events.', 'good', 3500);
+    lastDone = done;
+    let prize = false;
+    if (b.mode === 'online') { const t = await b.tournament().catch(() => null); prize = !!(t?.last && t.last.prize > 0 && !t.last.claimed); }
+    const dot = ready > 0 || prize;
+    $('#btn-events').classList.toggle('dot', dot);
+    document.querySelector('[data-act="events"]')?.classList.toggle('dot', dot);
+  } catch { /* offline or not set up yet */ }
+}
 $('#panel-close').addEventListener('click', closePanel);
 $('#panel').addEventListener('click', (e) => { if (e.target === $('#panel')) closePanel(); });
 getOffline().subscribe(() => { updateHud(session); refreshPanel(); });
@@ -454,6 +492,7 @@ window.addEventListener('pagehide', () => { if (room) void room.close(); });
 // ------------------------------------------------------------------ boot
 
 updateStatus();
+void checkEvents();
 if (!forceOffline && onlineConfigured) {
   void connectOnline().then((st) => { online = st; afterOnline(); });
 } else {

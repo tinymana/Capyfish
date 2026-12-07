@@ -1,5 +1,6 @@
 // The pond: casting, waiting, the bite, the fight and landing, plus friends in the same pond.
-import { rodById, speciesById, type SpotId } from './balance';
+import { PONDS, SETTINGS, rodById, speciesById, type PondId, type SpotId } from './balance';
+import { lagoonOpen, speciesCaught } from './economy';
 import { Fight } from './fight';
 import type { Backend, CastInfo, LandInfo } from '../net/backend';
 import type { Member, PickleInfo, RemoteState, Room } from '../net/room';
@@ -25,6 +26,7 @@ export class Session {
   renderer: PondView;
   mode: Mode = 'idle';
   spot: SpotId = 'dock';
+  pond: PondId = 'tropical';
   selected = 1;
   holding = false;
   fight: Fight | null = null;
@@ -72,6 +74,7 @@ export class Session {
     this.renderer = view;
     const r = this.stage.getBoundingClientRect();
     view.resize(Math.max(320, r.width || innerWidth), Math.max(320, r.height || innerHeight));
+    view.setPond?.(this.pond);
     if (old) this.remap(old);
   }
 
@@ -159,6 +162,28 @@ export class Session {
     this.hud.update(this);
   }
 
+  /** Switch between the Tropical Pond and the Moonlight Lagoon. Returns false if it's still locked. */
+  setPond(id: PondId): boolean {
+    if (id === this.pond) return true;
+    if (this.mode === 'fight' || this.mode === 'landing') return false;
+    if (id === 'lagoon' && !lagoonOpen(this.backend.state)) {
+      this.hud.message(`Catch ${SETTINGS.lagoonUnlock} kinds of fish to open the Moonlight Lagoon (${speciesCaught(this.backend.state)}/${SETTINGS.lagoonUnlock}).`);
+      return false;
+    }
+    this.cancelCast();
+    this.pond = id;
+    this.remotes.clear();
+    this.wake = null;
+    this.renderer.setPond?.(id);
+    this.spot = 'dock';
+    this.pos = [...this.L.spots.dock.park];
+    this.target = [...this.pos];
+    this.mode = 'idle';
+    this.hud.banner(PONDS[id].name, 1600);
+    this.hud.update(this);
+    return true;
+  }
+
   private cancelCast() {
     if (this.mode === 'casting' || this.mode === 'waiting' || this.mode === 'bite') {
       this.bobber = null; this.cast = null; this.castPromise = null;
@@ -174,7 +199,7 @@ export class Session {
     this.castTo = [rx + (Math.random() - 0.5) * 16 * this.L.s, ry];
     this.cast = null; this.castError = null; this.pendingNet = false; this.netAsked = false;
     sfx.cast();
-    const p = this.backend.cast(this.spot, this.room?.code ?? null);
+    const p = this.backend.cast(this.spot, this.room?.code ?? null, this.pond);
     this.castPromise = p;
     p.then((c) => { if (this.castPromise === p) this.cast = c; }).catch((e: Error) => { if (this.castPromise === p) this.castError = e; });
     this.hud.update(this);
@@ -247,6 +272,7 @@ export class Session {
 
   onRemote(st: RemoteState) {
     if (st.id === this.backend.state.id) return;
+    if ((st.pond ?? 'tropical') !== this.pond) { this.remotes.delete(st.id); return; }
     const x = st.x * this.L.w, y = st.y * this.L.h;
     const r = this.remotes.get(st.id);
     if (r) { r.st = st; r.seen = this.t; }
@@ -261,6 +287,7 @@ export class Session {
   onBye(id: string) { this.remotes.delete(id); this.hud.update(this); }
 
   onPickle(p: PickleInfo) {
+    if (this.pond !== 'tropical') return; // Big Pickle lives in the Tropical Pond
     const me = this.backend.state.id;
     if (p.state === 'wake') {
       this.wake = { age: 0 }; this.pickleHookedBy = null;
@@ -463,7 +490,7 @@ export class Session {
     const fishing = this.mode === 'fight' && this.fight;
     const msg: RemoteState = {
       id: p.id, name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend,
-      x: this.pos[0] / L.w, y: this.pos[1] / L.h, mode: this.mode,
+      x: this.pos[0] / L.w, y: this.pos[1] / L.h, mode: this.mode, pond: this.pond,
       bobber: this.bobber && !fishing ? fr(this.bobber.x, this.bobber.y) : null,
       fish: fishing ? fr(this.fishTrail.x, this.fishTrail.y) : null,
       tension: fishing ? this.fight!.s.tension : 0,
@@ -519,7 +546,7 @@ export class Session {
     const ripples = this.mode === 'idle' || this.mode === 'paddling'
       ? L.spots[this.spot].ripples.map(([x, y], i) => ({ x, y, selected: i === this.selected && this.mode === 'idle' }))
       : [];
-    return { t: this.t, capys, ripples, splashes: this.splashes, wake: this.wake, showSpotLabels: true, currentSpot: this.spot };
+    return { t: this.t, capys, ripples, splashes: this.splashes, wake: this.wake, showSpotLabels: true, currentSpot: this.spot, pond: this.pond };
   }
 }
 

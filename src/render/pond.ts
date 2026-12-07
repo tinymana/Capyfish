@@ -1,5 +1,5 @@
 // The tropical pond: a cached painted backdrop plus everything that moves on top of it.
-import type { SpeciesId, SpotId } from '../game/balance';
+import type { PondId, SpeciesId, SpotId } from '../game/balance';
 import { drawBobber, drawCapy, drawFish, type CapyPose, type Look } from './art';
 
 export interface Spot { id: SpotId; park: [number, number]; ripples: [number, number][]; facing: 1 | -1; label: [number, number] }
@@ -60,9 +60,11 @@ export interface Scene {
   wake: { age: number } | null;
   showSpotLabels: boolean;
   currentSpot: SpotId;
+  pond?: PondId;
 }
 
-const SPOT_NAMES: Record<SpotId, string> = { dock: 'Dock', lily: 'Lily Pads', waterfall: 'Waterfall' };
+import { PONDS } from '../game/balance';
+const spotName = (pond: PondId | undefined, id: SpotId) => PONDS[pond ?? 'tropical'].spots[id].name;
 
 /** What the pond needs from a renderer: the 2D fallback below, or the 3D one in pond3d.ts. */
 export interface PondView {
@@ -71,6 +73,8 @@ export interface PondView {
   draw(scene: Scene): void;
   /** Screen point (CSS px) → layout point, for taps. */
   toLayout(x: number, y: number): [number, number] | null;
+  /** Change the scenery (the 3D pond has a night version for the lagoon). */
+  setPond?(pond: PondId): void;
 }
 
 export class PondRenderer implements PondView {
@@ -131,10 +135,10 @@ export class PondRenderer implements PondView {
         const [x, y] = sp.label;
         const here = false;
         ctx.font = `900 ${Math.round(13 * s)}px Nunito, sans-serif`; ctx.textAlign = 'center';
-        const tw = ctx.measureText(SPOT_NAMES[sp.id]).width + 18 * s;
+        const tw = ctx.measureText(spotName(scene.pond, sp.id)).width + 18 * s;
         ctx.fillStyle = here ? 'rgba(255,210,63,.95)' : 'rgba(42,22,64,.55)';
         roundRect(ctx, x - tw / 2, y - 10 * s, tw, 20 * s, 10 * s); ctx.fill();
-        ctx.fillStyle = here ? '#2a1640' : '#fff'; ctx.fillText(SPOT_NAMES[sp.id], x, y + 4.5 * s);
+        ctx.fillStyle = here ? '#2a1640' : '#fff'; ctx.fillText(spotName(scene.pond, sp.id), x, y + 4.5 * s);
       }
     }
 

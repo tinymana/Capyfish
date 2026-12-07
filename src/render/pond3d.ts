@@ -2,8 +2,7 @@
 // volcano, with the CAPY KART capybara (and friends) in inner tubes. Game logic works in "layout"
 // units (see makeLayout); this maps them onto the water plane and back (for taps).
 import * as THREE from 'three';
-import type { SpeciesId } from '../game/balance';
-import { rodById } from '../game/balance';
+import { PONDS, type PondId, type SpeciesId } from '../game/balance';
 import { buildCapybara, type CapyParts } from '../capy3d/capy';
 import { buildFish, type FishModel } from '../capy3d/fish3d';
 import { mat } from '../capy3d/materials';
@@ -52,6 +51,14 @@ export class Pond3D {
   private w = 1; private h = 1; private dpr = 1;
   private envKey = '';
   private tmp = new THREE.Vector3();
+  private night = false;
+  private pond: PondId = 'tropical';
+  private hemi!: THREE.HemisphereLight;
+  private sun!: THREE.DirectionalLight;
+  private daySky!: THREE.Texture;
+  private nightSky!: THREE.Texture;
+  private glowBugs: THREE.InstancedMesh | null = null;
+  private glowSeeds: number[] = [];
 
   constructor(private canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -63,17 +70,15 @@ export class Pond3D {
     this.octx = this.overlay.getContext('2d')!;
 
     // Sky and light, from CAPY KART's Coconut Coast theme.
-    const bg = document.createElement('canvas'); bg.width = 4; bg.height = 256;
-    const g = bg.getContext('2d')!; const gr = g.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#3fa9f5'); gr.addColorStop(0.6, '#8fd3ff'); gr.addColorStop(1, '#e6f8ff');
-    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
-    const sky = new THREE.CanvasTexture(bg); sky.colorSpace = THREE.SRGBColorSpace;
-    this.scene.background = sky;
+    this.daySky = skyTexture(['#3fa9f5', '#8fd3ff', '#e6f8ff']);
+    this.nightSky = skyTexture(['#0f0b33', '#2b1d6b', '#5a3a96']);
+    this.scene.background = this.daySky;
     this.scene.fog = new THREE.Fog('#d4f1ff', 60, 200);
-    this.scene.add(new THREE.HemisphereLight('#cdeeff', '#e8d3a0', 1.25));
-    const sun = new THREE.DirectionalLight('#fff1d6', 2.4);
-    sun.position.set(6, 14, 8);
-    this.scene.add(sun);
+    this.hemi = new THREE.HemisphereLight('#cdeeff', '#e8d3a0', 1.25);
+    this.scene.add(this.hemi);
+    this.sun = new THREE.DirectionalLight('#fff1d6', 2.4);
+    this.sun.position.set(6, 14, 8);
+    this.scene.add(this.sun);
     this.scene.add(this.env, this.rippleGroup);
 
     this.splashMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.07, 0), mat('#eafcff', { roughness: 0.3 }), 300);
@@ -113,6 +118,23 @@ export class Pond3D {
     this.fitCamera();
     const key = `${this.layout.w}x${this.layout.h}`;
     if (key !== this.envKey) { this.envKey = key; this.buildEnvironment(); this.buildRipples(); }
+  }
+
+  /** Day for the Tropical Pond, night for the Moonlight Lagoon. */
+  setPond(id: PondId) {
+    if (id === this.pond) return;
+    this.pond = id;
+    this.night = PONDS[id].night;
+    this.scene.background = this.night ? this.nightSky : this.daySky;
+    (this.scene.fog as THREE.Fog).color.set(this.night ? '#241a52' : '#d4f1ff');
+    this.hemi.color.set(this.night ? '#7d72ff' : '#cdeeff');
+    this.hemi.groundColor.set(this.night ? '#14304a' : '#e8d3a0');
+    this.hemi.intensity = this.night ? 0.95 : 1.25;
+    this.sun.color.set(this.night ? '#b8ccff' : '#fff1d6');
+    this.sun.intensity = this.night ? 1.0 : 2.4;
+    this.sun.position.set(this.night ? -8 : 6, 14, this.night ? 4 : 8);
+    for (const id2 of [...this.capys.keys()]) this.disposeCapy(id2);
+    this.buildEnvironment();
   }
 
   private toWorld(x: number, y: number, out = new THREE.Vector3()): THREE.Vector3 {
@@ -175,16 +197,17 @@ export class Pond3D {
     const M = (geo: THREE.BufferGeometry, material: THREE.Material) => new THREE.Mesh(geo, material);
 
     // Pond floor (gives the water its deep turquoise) and the low-poly water itself.
-    add(M(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), mat('#0b86ad')), 0, -0.9, 0);
+    const night = this.night;
+    add(M(new THREE.PlaneGeometry(120, 120).rotateX(-Math.PI / 2), mat(night ? '#06243d' : '#0b86ad')), 0, -0.9, 0);
     const wg = new THREE.PlaneGeometry(70, 50, 70, 50).rotateX(-Math.PI / 2).toNonIndexed();
     const cols = new Float32Array(wg.attributes.position.count * 3);
-    const c1 = new THREE.Color('#2fd0e4'), c2 = new THREE.Color('#14b3d6');
+    const c1 = new THREE.Color(night ? '#1f7fa0' : '#2fd0e4'), c2 = new THREE.Color(night ? '#0f4f78' : '#14b3d6');
     for (let i = 0; i < cols.length; i += 9) {
       const c = c1.clone().lerp(c2, rnd());
       for (let k = 0; k < 9; k += 3) cols.set([c.r, c.g, c.b], i + k);
     }
     wg.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    this.water = M(wg, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.86 }));
+    this.water = M(wg, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.25, metalness: 0.05, transparent: true, opacity: night ? 0.8 : 0.86, emissive: night ? '#0b4a7a' : '#000000', emissiveIntensity: night ? 0.65 : 0 }));
     this.water.position.set(0, 0, top + 25 - 0.5);
     this.waterBase = Float32Array.from(wg.attributes.position.array as Float32Array);
     this.env.add(this.water);
@@ -198,16 +221,19 @@ export class Pond3D {
       const hgt = 2.4 + rnd() * 2.6;
       const r = M(new THREE.DodecahedronGeometry(1.6, 0).scale(1, hgt / 1.6 * 0.6, 0.8), rock[Math.floor(rnd() * 3)]);
       add(r, x, hgt * 0.45, top - 3 - rnd() * 1.2, rnd() * 3);
-      add(M(new THREE.DodecahedronGeometry(1.2, 0).scale(1.2, 0.35, 0.8), mat(rnd() < 0.5 ? '#5fb84a' : '#4ca83f')), x, hgt * 0.85 + 0.2, top - 3.2, rnd() * 3);
+      add(M(new THREE.DodecahedronGeometry(1.2, 0).scale(1.2, 0.35, 0.8), mat(night ? (rnd() < 0.5 ? '#2f6b45' : '#285c3c') : (rnd() < 0.5 ? '#5fb84a' : '#4ca83f'))), x, hgt * 0.85 + 0.2, top - 3.2, rnd() * 3);
     }
     // waterfall between two tall rocks
     for (const s of [-1, 1]) add(M(new THREE.DodecahedronGeometry(1.4, 0).scale(0.9, 2.6, 0.8), rock[0]), wfX + s * 1.9, 2.6, top - 3.2, rnd());
     const fallTex = waterfallTexture(); fallTex.repeat.set(1, 2);
     this.fallTex = fallTex;
-    const fall = M(new THREE.PlaneGeometry(2.6, 5.4), new THREE.MeshStandardMaterial({ map: fallTex, transparent: true, opacity: 0.95, roughness: 0.2 }));
+    const fall = M(new THREE.PlaneGeometry(2.6, 5.4), new THREE.MeshStandardMaterial({ map: fallTex, transparent: true, opacity: 0.95, roughness: 0.2, emissive: night ? '#3a9fff' : '#000000', emissiveIntensity: night ? 0.7 : 0 }));
     add(fall, wfX, 2.5, top - 2.3);
     add(M(new THREE.CylinderGeometry(1.8, 2.2, 0.15, 12), mat('#ffffff', { roughness: 0.5, transparent: true, opacity: 0.85 })), wfX, 0.05, top - 1.2);
     for (let i = 0; i < 6; i++) add(M(new THREE.IcosahedronGeometry(0.35 + rnd() * 0.25, 0), mat('#ffffff', { roughness: 0.6 })), wfX - 1.2 + i * 0.5, 0.2, top - 1.3 + rnd() * 0.6);
+
+    this.glowBugs = null;
+    if (night) this.buildNightSky(top, halfW, halfH, rnd);
 
     // Volcano far behind, from CAPY KART.
     const vx = L.portrait ? -halfW * 0.6 : halfW * 0.55;
@@ -233,7 +259,9 @@ export class Pond3D {
       p.scale.setScalar(0.38 + rnd() * 0.12);
       add(p, x, 0, z, s > 0 ? Math.PI : 0);
     }
-    const leaf = mat('#3fae4a'), pink = mat('#ff4f9a'), yellow = mat('#ffd23f');
+    const leaf = mat(night ? '#2a6b46' : '#3fae4a');
+    const pink = night ? mat('#7dfcff', { emissive: '#3ff2ff', emissiveIntensity: 1 }) : mat('#ff4f9a');
+    const yellow = night ? mat('#fff6a8', { emissive: '#ffe45c', emissiveIntensity: 1 }) : mat('#ffd23f');
     for (let i = 0; i < 12; i++) {
       const s = i % 2 ? 1 : -1;
       const x = s * (halfW + 0.6 + rnd() * 1.4), z = top + rnd() * (halfH * 2 + 1);
@@ -262,7 +290,9 @@ export class Pond3D {
 
     // Lily pads and lotus flowers around the Lily Pads spot, plus a few strays.
     const [lx, ly] = L.spots.lily.park;
-    const padMat = mat('#5cc23f'), padDark = mat('#3e8f2a'), lotusA = mat('#ff5fa8'), lotusB = mat('#ff8fc8');
+    const padMat = mat(night ? '#2f8f5a' : '#5cc23f'), padDark = mat(night ? '#22704a' : '#3e8f2a');
+    const lotusA = night ? mat('#ff7ae0', { emissive: '#ff4fd8', emissiveIntensity: 1.1 }) : mat('#ff5fa8');
+    const lotusB = night ? mat('#b98bff', { emissive: '#9b6bff', emissiveIntensity: 1.1 }) : mat('#ff8fc8');
     const pads: [number, number, number][] = [];
     for (let i = 0; i < 11; i++) { const a = rnd() * Math.PI * 2, d = 70 + rnd() * 140; pads.push([lx + Math.cos(a) * d, ly + Math.sin(a) * d * 0.6, 0.35 + rnd() * 0.3]); }
     for (let i = 0; i < 6; i++) pads.push([60 + rnd() * (L.w - 120), L.waterTop + 60 + rnd() * (L.h - L.waterTop - 120), 0.3 + rnd() * 0.2]);
@@ -278,6 +308,25 @@ export class Pond3D {
         this.env.add(pet);
       }
     }
+  }
+
+  /** Moon, stars and glowing bugs for the Moonlight Lagoon. */
+  private buildNightSky(top: number, halfW: number, halfH: number, rnd: () => number) {
+    const moon = new THREE.Mesh(new THREE.IcosahedronGeometry(3.2, 2), new THREE.MeshBasicMaterial({ color: '#fff3c4', fog: false }));
+    moon.position.set(-halfW * 1.6, 20, top - 70);
+    const halo = new THREE.Mesh(new THREE.IcosahedronGeometry(5.5, 2), new THREE.MeshBasicMaterial({ color: '#b9a8ff', transparent: true, opacity: 0.18, fog: false }));
+    halo.position.copy(moon.position);
+    this.env.add(moon, halo);
+    const n = 260, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set([(rnd() - 0.5) * 220, 8 + rnd() * 60, top - 60 - rnd() * 60], i * 3);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.env.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: '#ffffff', size: 0.6, fog: false })));
+    const bugs = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.06, 0), new THREE.MeshBasicMaterial({ color: '#e8ff7a' }), 70);
+    bugs.frustumCulled = false;
+    this.glowSeeds = Array.from({ length: 70 * 4 }, () => rnd());
+    this.glowBugs = bugs;
+    this.env.add(bugs);
+    void halfH;
   }
 
   private buildRipples() {
@@ -411,6 +460,20 @@ export class Pond3D {
     }
     pos.needsUpdate = true;
     if (this.fallTex) this.fallTex.offset.y = (t * 1.4) % 1;
+    if (this.glowBugs) {
+      const m4 = new THREE.Matrix4(); const sd = this.glowSeeds;
+      const halfW = L.w / 2 / U, top = (L.waterTop - L.h / 2) / U, depth = (L.h - L.waterTop) / U;
+      for (let i = 0; i < 70; i++) {
+        const a = sd[i * 4], b = sd[i * 4 + 1], c = sd[i * 4 + 2], d = sd[i * 4 + 3];
+        const x = (a - 0.5) * 2.4 * halfW + Math.sin(t * (0.3 + c) + i) * 0.8;
+        const z = top + b * depth + Math.cos(t * (0.25 + d) + i) * 0.6;
+        const y = 0.4 + c * 2.2 + Math.sin(t * 1.3 + i * 2) * 0.25;
+        const k = 0.6 + 0.6 * Math.max(0, Math.sin(t * (1.5 + d * 2) + i * 7));
+        m4.makeScale(k, k, k).setPosition(x, y, z);
+        this.glowBugs.setMatrixAt(i, m4);
+      }
+      this.glowBugs.instanceMatrix.needsUpdate = true;
+    }
 
     // ripples to cast at
     this.ripples.forEach((r, i) => {
@@ -543,7 +606,7 @@ export class Pond3D {
     g.textAlign = 'center';
     const L = this.layout;
     if (scene.showSpotLabels) {
-      const names: Record<string, string> = { dock: 'Dock', lily: 'Lily Pads', waterfall: 'Waterfall' };
+      const names: Record<string, string> = { dock: PONDS[this.pond].spots.dock.name, lily: PONDS[this.pond].spots.lily.name, waterfall: PONDS[this.pond].spots.waterfall.name };
       for (const sp of Object.values(L.spots)) {
         if (sp.id === scene.currentSpot) continue;
         const [x, y] = this.project(this.toWorld(sp.park[0], sp.park[1]));
@@ -588,6 +651,15 @@ function bubble(g: CanvasRenderingContext2D, x: number, y: number, text: string,
   g.restore();
 }
 
+function skyTexture(stops: [string, string, string]): THREE.CanvasTexture {
+  const bg = document.createElement('canvas'); bg.width = 4; bg.height = 256;
+  const g = bg.getContext('2d')!; const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, stops[0]); gr.addColorStop(0.6, stops[1]); gr.addColorStop(1, stops[2]);
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+  const t = new THREE.CanvasTexture(bg); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function waterfallTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = 64; c.height = 256;
   const g = c.getContext('2d')!;
@@ -623,4 +695,3 @@ function tubeTex(colors: [string, string, string], pattern?: string): THREE.Text
   return tex;
 }
 
-export { rodById };

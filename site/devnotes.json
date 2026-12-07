@@ -2,6 +2,29 @@
   "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
   "notes": [
     {
+      "version": "0.3.0",
+      "date": "2026-12-07",
+      "title": "The Moonlight Lagoon, daily challenges and tournaments",
+      "items": [
+        {
+          "tag": "new",
+          "text": "The Moonlight Lagoon: catch five different kinds of fish to open a second pond at night, with fireflies, glowing flowers and a shining waterfall."
+        },
+        {
+          "tag": "new",
+          "text": "Five glowing fish to find in the lagoon: Glowfin Guppy, Lantern Puffer, Moonray, Starlight Eel and the rare Aurora Koi. Each has its own Records board."
+        },
+        {
+          "tag": "new",
+          "text": "Daily challenges: three new challenges every day, the same for everyone, with bonus coins for finishing them. Find them under Events."
+        },
+        {
+          "tag": "new",
+          "text": "Weekly tournaments: one featured fish each week, Monday to Sunday. The heaviest catches win coins, and the top 10 all win something."
+        }
+      ]
+    },
+    {
       "version": "0.2.1",
       "date": "2026-12-07",
       "title": "Theme song, real sound effects and phone polish",

@@ -1,9 +1,10 @@
 // Two ways to save: Offline Practice (this device only) and Online (Supabase, server decides everything).
 // The game talks to whichever one is active through the same Backend interface.
-import { SPECIES, type SpeciesId, type SpotId } from '../game/balance';
+import { DAILY, SPECIES, type DailyChallenge, type PondId, type SpeciesId, type SpotId } from '../game/balance';
+import { dailyPicks, dailyProgress, dayNumber, type CatchLog } from '../game/events';
 import {
   applyLanding, buyItem, equipItem, ERROR_TEXT, GameError, newPlayer, rollBite, sellAll, sellFish, setDisplayed,
-  soloPickleChance, livewell, upgradeSave, type FishItem, type PlayerState, type Snapshot,
+  soloPickleChance, livewell, upgradeSave, lagoonOpen, type FishItem, type PlayerState, type Snapshot,
 } from '../game/economy';
 import { SETTINGS } from '../game/balance';
 import { uuid } from '../game/ids';
@@ -36,12 +37,30 @@ export interface RecordsView {
   me: { weight: number; rank: number } | null;
 }
 
+export interface DailyView {
+  day: number;
+  challenges: (DailyChallenge & { idx: number; progress: number; done: boolean; claimed: boolean })[];
+}
+
+export interface TournamentView {
+  week: number;
+  species: SpeciesId;
+  endsAt: number;
+  top: { rank: number; name: string; weight: number; me: boolean }[];
+  me: { weight: number; rank: number } | null;
+  last: { week: number; species: SpeciesId; rank: number | null; prize: number; claimed: boolean } | null;
+}
+
 export interface Backend {
   readonly mode: 'online' | 'offline';
   state: PlayerState;
   subscribe(cb: () => void): void;
   setName(name: string): Promise<void>;
-  cast(spot: SpotId, room?: string | null): Promise<CastInfo>;
+  cast(spot: SpotId, room?: string | null, pond?: PondId): Promise<CastInfo>;
+  daily(): Promise<DailyView>;
+  claimDaily(idx: number): Promise<{ coins: number }>;
+  tournament(): Promise<TournamentView | null>;
+  claimTournament(): Promise<{ coins: number }>;
   land(biteId: string, outcome: 'landed' | 'snapped'): Promise<LandInfo>;
   net(biteId: string): Promise<{ ok: boolean; reason?: string }>;
   sell(ids: string[] | null): Promise<{ coins: number; count: number }>;
@@ -62,6 +81,10 @@ const EXTRA_ERRORS: Record<string, string> = {
   bite_closed: 'That bite is over. Cast again!',
   bad_name: 'Names are 2 to 16 letters, numbers or spaces.',
   bad_spot: 'Pick a fishing spot.',
+  pond_locked: 'Catch more kinds of fish to open the Moonlight Lagoon.',
+  not_done: 'Finish the challenge first!',
+  claimed: 'Already collected.',
+  no_prize: 'No prize this time. Better luck this week!',
   not_your_bite: 'That fish is on someone else’s line.',
   try_again: 'Busy pond! Try again.',
   network: 'Connection hiccup. Trying again…',
@@ -81,7 +104,11 @@ abstract class Base {
 
 // ---------------------------------------------------------------- Offline Practice
 
-interface OfflineSave { v: 1; player: PlayerState; bite: (CastInfo & { at: number }) | null; records: Record<string, number> }
+interface OfflineSave {
+  v: 1; player: PlayerState; bite: (CastInfo & { at: number; spot: SpotId; pond: PondId }) | null; records: Record<string, number>;
+  /** Recent catches (for daily challenges) and collected challenges by day. */
+  log?: CatchLog[]; claims?: Record<number, number[]>;
+}
 const OFFLINE_KEY = 'capyfish.offline.v1';
 
 export class OfflineBackend extends Base implements Backend {
@@ -108,13 +135,14 @@ export class OfflineBackend extends Base implements Backend {
     }
   }
   setName(name: string) { return this.wrap(() => { this.state.name = name.trim().slice(0, 16) || 'Capy'; }); }
-  cast(spot: SpotId): Promise<CastInfo> {
+  cast(spot: SpotId, _room?: string | null, pond: PondId = 'tropical'): Promise<CastInfo> {
     return this.wrap(() => {
       if (livewell(this.state).length >= SETTINGS.livewellSize) throw new GameError('livewell_full');
-      const pickle = Math.random() < soloPickleChance(this.state.lure);
-      const roll = rollBite(spot, this.state.lure, Math.random, pickle);
+      if (pond === 'lagoon' && !lagoonOpen(this.state)) throw new BackendError('pond_locked');
+      const pickle = pond === 'tropical' && Math.random() < soloPickleChance(this.state.lure);
+      const roll = rollBite(spot, this.state.lure, Math.random, pickle, pond);
       const info: CastInfo = { biteId: uuid(), ...roll, seed: (Math.random() * 2 ** 31) | 0, rod: this.state.rod, pickle };
-      this.save.bite = { ...info, at: Date.now() };
+      this.save.bite = { ...info, at: Date.now(), spot, pond };
       return info;
     });
   }
@@ -130,6 +158,8 @@ export class OfflineBackend extends Base implements Backend {
         members: [{ name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }],
       } : undefined;
       const r = applyLanding(p, b, uuid(), Date.now(), snapshot);
+      const cutoff = Date.now() - 3 * 86_400_000;
+      this.save.log = [...(this.save.log ?? []).filter((c) => c.at > cutoff), { species: b.species, weight: b.weight, spot: b.spot, pond: b.pond, at: Date.now() }];
       const improved = r.fish.weight > (this.save.records[b.species] ?? 0);
       if (improved) this.save.records[b.species] = r.fish.weight;
       return { outcome: 'landed', fish: r.fish, personalBest: r.personalBest, firstCatch: r.firstCatch, previousBest: r.previousBest, recordImproved: false, rank: null };
@@ -143,6 +173,33 @@ export class OfflineBackend extends Base implements Backend {
   buy(item: string) { return this.wrap(() => buyItem(this.state, item)); }
   equip(item: string) { return this.wrap(() => equipItem(this.state, item)); }
   records(): Promise<null> { return Promise.resolve(null); }
+  daily(): Promise<DailyView> {
+    const day = dayNumber(Date.now());
+    const today = (this.save.log ?? []).filter((c) => dayNumber(c.at) === day);
+    const claimed = this.save.claims?.[day] ?? [];
+    return Promise.resolve({
+      day,
+      challenges: dailyPicks(day).map((idx) => {
+        const ch = DAILY[idx];
+        const progress = Math.min(ch.n, dailyProgress(ch, today));
+        return { ...ch, idx, progress, done: progress >= ch.n, claimed: claimed.includes(idx) };
+      }),
+    });
+  }
+  async claimDaily(idx: number) {
+    const view = await this.daily();
+    const ch = view.challenges.find((c) => c.idx === idx);
+    if (!ch) throw new BackendError('not_done');
+    if (ch.claimed) throw new BackendError('claimed');
+    if (!ch.done) throw new BackendError('not_done');
+    return this.wrap(() => {
+      this.save.claims = { [view.day]: [...(this.save.claims?.[view.day] ?? []), idx] };
+      this.state.coins += ch.reward;
+      return { coins: ch.reward };
+    });
+  }
+  tournament(): Promise<null> { return Promise.resolve(null); }
+  claimTournament(): Promise<{ coins: number }> { return Promise.reject(new BackendError('no_prize')); }
 }
 
 // ---------------------------------------------------------------- Online (Supabase)
@@ -189,8 +246,20 @@ export class OnlineBackend extends Base implements Backend {
   async setName(name: string) { this.take(await this.rpc('capyfish_start', { p_name: name })); }
   async refresh() { this.take(await this.rpc('capyfish_state', {})); }
 
-  async cast(spot: SpotId, room?: string | null): Promise<CastInfo> {
-    return this.rpc<CastInfo>('capyfish_cast', { p_spot: spot, p_room: room ?? null }, { op: true });
+  async cast(spot: SpotId, room?: string | null, pond: PondId = 'tropical'): Promise<CastInfo> {
+    return this.rpc<CastInfo>('capyfish_cast', { p_spot: spot, p_room: room ?? null, p_pond: pond }, { op: true });
+  }
+  daily() { return this.rpc<DailyView>('capyfish_daily', {}); }
+  async claimDaily(idx: number) {
+    const r = await this.rpc<{ coins: number; state: PlayerState }>('capyfish_daily_claim', { p_idx: idx }, { op: true });
+    this.take(r.state);
+    return r;
+  }
+  tournament() { return this.rpc<TournamentView>('capyfish_tournament', {}); }
+  async claimTournament() {
+    const r = await this.rpc<{ coins: number; state: PlayerState }>('capyfish_tournament_claim', {}, { op: true });
+    this.take(r.state);
+    return r;
   }
   async land(biteId: string, outcome: 'landed' | 'snapped'): Promise<LandInfo> {
     const r = await this.rpc<LandInfo & { state: PlayerState; fishId?: string }>('capyfish_land', { p_bite: biteId, p_outcome: outcome }, { op: true });

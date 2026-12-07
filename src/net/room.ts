@@ -16,6 +16,7 @@ export interface RemoteState {
   tube: string; shirt: string; hat: string; friend?: string;
   x: number; y: number;
   mode: string;
+  pond?: string;
   bobber?: [number, number] | null;
   fish?: [number, number] | null;
   tension?: number;

@@ -7,6 +7,8 @@ The original brief is in [`BRIEF.md`](BRIEF.md). Player-facing dev notes live in
 ## What's in it
 
 - **Capy Kart art style.** The pond is 3D (three.js) in Capy Kart's low-poly look, with the same capybara model and friends (`src/capy3d/`, copied from tinymana/capykart). It falls back to a 2D drawing if WebGL isn't available.
+- **Two ponds.** The Tropical Pond and the Moonlight Lagoon (opens after catching 5 different species; night scene, 5 glowing species). Each has three spots.
+- **Events.** Daily challenges (3 a day, same for everyone, picked by UTC date from `DAILY` in balance.ts) and a weekly tournament (Monday–Sunday UTC, one featured species, top 10 win coins; prizes are collected the following week). Progress is worked out from landed catches, so the server needs no extra bookkeeping in the catch code.
 - **One pond, three spots.** Dock (Sunfish, Pebble Perch), Lily Pads (Lily Carp, Mud Catfish, rare Golden Koi), Waterfall (Rainbow Darter, Splash Bass). Big Pickle is a pond-wide event.
 - **Fishing.** Tap a glowing ripple to cast, wait for the bobber to dip, then press and hold to reel. The line meter (colour, a red striped danger zone and an OK / CAREFUL / LET GO! label) and the capy's puffed cheeks warn you before the line snaps. Heavy fish make runs and tow your tube. A snap gives you a big splash, and you can cast again straight away.
 - **Fish Market.** Sell one fish or every ordinary livewell fish at once. "Sell all" never sells aquarium fish or trophies. Selling never touches the journal or the records.

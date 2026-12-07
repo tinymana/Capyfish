@@ -1,9 +1,9 @@
 // Pure game rules shared by Offline Practice and mirrored by the Supabase functions.
 // Nothing here touches the DOM, storage or the network, so it is all unit-tested.
 import {
-  COSMETICS, LURES, RODS, SETTINGS, SPECIES, SPOTS, STARTER,
+  COSMETICS, LURES, PONDS, RODS, SETTINGS, SPECIES, STARTER,
   lureById, shopItem, speciesById,
-  type CosmeticSlot, type SpeciesId, type SpotId,
+  type CosmeticSlot, type PondId, type SpeciesId, type SpotId,
 } from './balance';
 
 export type Rng = () => number;
@@ -64,18 +64,18 @@ export function newPlayer(id: string, name: string): PlayerState {
 }
 
 /** Bite odds at a spot with a lure, as [species, weight] pairs (unnormalised). */
-export function biteOdds(spot: SpotId, lureId: string): [SpeciesId, number][] {
+export function biteOdds(spot: SpotId, lureId: string, pond: PondId = 'tropical'): [SpeciesId, number][] {
   const lure = lureById(lureId);
   const out: [SpeciesId, number][] = [];
-  for (const [sp, base] of Object.entries(SPOTS[spot].odds) as [SpeciesId, number][]) {
+  for (const [sp, base] of Object.entries(PONDS[pond].spots[spot].odds) as [SpeciesId, number][]) {
     const w = base * (lure.species[sp] ?? 1) * (lure.spots[spot] ?? 1);
     if (w > 0) out.push([sp, w]);
   }
   return out;
 }
 
-export function rollSpecies(spot: SpotId, lureId: string, rng: Rng): SpeciesId {
-  const odds = biteOdds(spot, lureId);
+export function rollSpecies(spot: SpotId, lureId: string, rng: Rng, pond: PondId = 'tropical'): SpeciesId {
+  const odds = biteOdds(spot, lureId, pond);
   const total = odds.reduce((a, [, w]) => a + w, 0);
   let r = rng() * total;
   for (const [sp, w] of odds) { r -= w; if (r < 0) return sp; }
@@ -89,8 +89,8 @@ export function rollWeight(species: SpeciesId, lureId: string, rng: Rng): number
 }
 
 /** Rolls a bite at cast time. `pickle` forces a Big Pickle encounter. */
-export function rollBite(spot: SpotId, lureId: string, rng: Rng, pickle = false): BiteRoll {
-  const species: SpeciesId = pickle ? 'big_pickle' : rollSpecies(spot, lureId, rng);
+export function rollBite(spot: SpotId, lureId: string, rng: Rng, pickle = false, pond: PondId = 'tropical'): BiteRoll {
+  const species: SpeciesId = pickle ? 'big_pickle' : rollSpecies(spot, lureId, rng, pond);
   return { species, weight: rollWeight(species, lureId, rng) };
 }
 
@@ -260,3 +260,7 @@ export function upgradeSave(p: PlayerState): PlayerState {
   p.owned = p.owned.map((id) => (id === 'hat_pickle' ? 'hat_pixel' : id));
   return p;
 }
+
+/** Different species caught so far (the Moonlight Lagoon opens at SETTINGS.lagoonUnlock). */
+export const speciesCaught = (p: PlayerState) => Object.values(p.journal).filter((j) => (j?.caught ?? 0) > 0).length;
+export const lagoonOpen = (p: PlayerState) => speciesCaught(p) >= SETTINGS.lagoonUnlock;

@@ -16,6 +16,11 @@ const SPECIES = [
   ['splash_bass', 'Splash Bass', 'Waterfall', 'uncommon', 'Jumps and sharp runs.'],
   ['golden_koi', 'Golden Koi', 'Lily Pads', 'rare', 'Rare, long surges. Worth a fortune.'],
   ['big_pickle', 'Big Pickle', 'Pond-wide event', 'legendary', 'A full lap around the pond. Bring a friend with a net.'],
+  ['glow_guppy', 'Glowfin Guppy', 'Moon Dock', 'common', 'Zippy little darts that light up the water.'],
+  ['lantern_puffer', 'Lantern Puffer', 'Moon Dock', 'common', 'Puffs up and tugs, with its own little lamp.'],
+  ['moonray', 'Moonray', 'Glow Reef', 'uncommon', 'Long gliding pulls across the lagoon.'],
+  ['star_eel', 'Starlight Eel', 'Starfall', 'uncommon', 'Wriggles every which way.'],
+  ['aurora_koi', 'Aurora Koi', 'Glow Reef', 'rare', 'A shimmering rainbow koi. Very rare.'],
 ];
 
 const RODS = [

@@ -1,5 +1,5 @@
 // Menus that open over the pond or title: market, tackle shop, aquarium, journal, records.
-import { COSMETICS, LURES, RODS, SETTINGS, SPECIES, SPOTS, cosmeticById, lureById, rodById, speciesById, type CosmeticSlot, type SpeciesId } from '../game/balance';
+import { COSMETICS, LURES, PONDS, RODS, SETTINGS, SPECIES, cosmeticById, lureById, rodById, speciesById, type CosmeticSlot, type SpeciesId } from '../game/balance';
 import { ERROR_TEXT, aquarium, bulkSellable, formatWeight, livewell, purchaseBlock, type FishItem, type Snapshot } from '../game/economy';
 import { drawCapy, drawFish, fishPreview, lookPreview } from '../render/art';
 import { h, toast } from './dom';
@@ -253,7 +253,7 @@ export function journalPanel(ctx: PanelCtx): HTMLElement {
         h('h4', {}, seen ? s.name : '???'),
         h('div', { class: 'badges' },
           h('span', { class: `badge ${s.rarity === 'legendary' ? 'gold' : s.rarity === 'rare' ? 'pink' : s.rarity === 'uncommon' ? 'blue' : ''}` }, s.rarity),
-          h('span', { class: 'badge' }, s.home === 'event' ? 'Pond-wide event' : SPOTS[s.home].name)),
+          h('span', { class: 'badge' }, s.home === 'event' ? 'Pond-wide event' : `${PONDS[s.pond].spots[s.home].name}${s.pond === 'lagoon' ? ' · Lagoon' : ''}`)),
         h('div', { class: 'sub' }, seen ? s.fightText : 'Not discovered yet'),
         caught ? h('div', { class: 'sub' }, `Caught ${j!.caught} · best ${formatWeight(j!.best)}`) : null,
         j?.assists ? h('div', { class: 'sub' }, `🥅 Net assists: ${j.assists}`) : null,
@@ -303,3 +303,74 @@ export function recordsPanel(ctx: PanelCtx): HTMLElement {
 }
 
 export { ERROR_TEXT };
+
+// ------------------------------------------------------------------ Events: daily challenges + weekly tournament
+
+let eventsTab: 'daily' | 'tournament' = 'daily';
+
+function untilText(ms: number): string {
+  const left = Math.max(0, ms - Date.now());
+  const d = Math.floor(left / 86_400_000), h = Math.floor(left / 3_600_000) % 24, m = Math.floor(left / 60_000) % 60;
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+}
+
+export function eventsPanel(ctx: PanelCtx, onClaimed: () => void): HTMLElement {
+  const tabs = h('div', { class: 'tabs', role: 'tablist' }, ([['daily', '📅 Daily challenges'], ['tournament', '🏆 Weekly tournament']] as const).map(([id, label]) => {
+    const t = h('button', { type: 'button', role: 'tab', 'aria-selected': String(id === eventsTab) }, label);
+    t.addEventListener('click', () => { eventsTab = id; ctx.rerender(); });
+    return t;
+  }));
+  const body = h('div', {}, h('p', { class: 'empty' }, 'Loading…'));
+  const b = ctx.backend();
+  if (eventsTab === 'daily') {
+    b.daily().then((v) => {
+      const next = (v.day + 1) * 86_400_000;
+      body.replaceChildren(
+        h('p', { class: 'note' }, `Three new challenges every day, the same for everyone. New ones in ${untilText(next)}.`),
+        h('div', { class: 'list' }, v.challenges.map((c) => {
+          const pct = Math.round((c.progress / c.n) * 100);
+          let btn: HTMLElement;
+          if (c.claimed) btn = h('span', { class: 'badge green' }, '✓ Collected');
+          else if (c.done) {
+            btn = h('button', { class: 'btn gold', type: 'button' }, `Collect ${c.reward}`);
+            btn.addEventListener('click', () => act(btn, async () => { const r = await b.claimDaily(c.idx); sfx.coin(); toast(`+${r.coins} coins!`, 'good'); onClaimed(); }, ctx));
+          } else btn = h('span', { class: 'badge gold' }, `${c.reward} coins`);
+          return h('div', { class: 'challenge' + (c.done ? ' done' : '') },
+            h('div', { class: 'challenge-text' }, h('b', {}, c.text), h('div', { class: 'meter-line' }, h('i', { style: `width:${pct}%` })), h('span', { class: 'sub' }, `${c.progress} / ${c.n}`)),
+            btn);
+        })),
+        h('p', { class: 'sub', style: 'margin-top:10px' }, b.mode === 'offline' ? 'Offline Practice keeps its own challenge progress on this device. Net assists only count online.' : 'Progress counts fish you land today (UTC).'),
+      );
+    }).catch((e: Error) => body.replaceChildren(h('p', { class: 'empty' }, e.message)));
+  } else if (!ctx.online) {
+    body.replaceChildren(h('p', { class: 'note' }, ctx.onlineHelp ?? 'Weekly tournaments need the online pond.'));
+  } else {
+    b.tournament().then((v) => {
+      if (!v) return;
+      const sp = speciesById(v.species);
+      const parts: (HTMLElement | null)[] = [];
+      if (v.last && v.last.prize > 0) {
+        const lastSp = speciesById(v.last.species).name;
+        if (v.last.claimed) parts.push(h('p', { class: 'note' }, `Last week you came #${v.last.rank} in the ${lastSp} tournament. Prize collected!`));
+        else {
+          const claim = h('button', { class: 'arcade small gold', type: 'button' }, `Collect ${v.last.prize} coins`);
+          claim.addEventListener('click', () => act(claim, async () => { const r = await b.claimTournament(); sfx.fanfare(); toast(`+${r.coins} coins!`, 'good'); onClaimed(); }, ctx));
+          parts.push(h('div', { class: 'prize-box' }, h('b', {}, `🏅 You came #${v.last.rank} in last week's ${lastSp} tournament!`), claim));
+        }
+      }
+      const [p1, p2, p3, rest] = [600, 400, 250, 100];
+      parts.push(
+        h('div', { class: 'tourney-head' }, fishPreview(v.species, 150),
+          h('div', {}, h('h3', {}, `Biggest ${sp.name}`), h('p', { class: 'sub' }, `This week's tournament ends in ${untilText(v.endsAt)}. Catch ${/^[aeiou]/i.test(sp.name) ? 'an' : 'a'} ${sp.name} ${sp.pond === 'lagoon' ? 'in the Moonlight Lagoon' : 'in the Tropical Pond'}: your heaviest one this week counts.`),
+            h('div', { class: 'badges' }, h('span', { class: 'badge gold' }, `🥇 ${p1}`), h('span', { class: 'badge' }, `🥈 ${p2}`), h('span', { class: 'badge' }, `🥉 ${p3}`), h('span', { class: 'badge blue' }, `4th–10th ${rest}`)))),
+        v.top.length
+          ? h('table', { class: 'records-table' }, h('tbody', {}, v.top.map((x) => h('tr', { class: x.me ? 'me' : '' },
+              h('td', {}, x.rank <= 3 ? ['🥇', '🥈', '🥉'][x.rank - 1] : `#${x.rank}`), h('td', {}, x.name + (x.me ? ' (you)' : '')), h('td', {}, formatWeight(x.weight))))))
+          : h('p', { class: 'empty' }, `No ${sp.name} entered yet this week. Be the first!`),
+        h('div', { class: 'mybest' }, v.me ? `Your best this week: ${formatWeight(v.me.weight)} · #${v.me.rank}` : `Catch ${/^[aeiou]/i.test(sp.name) ? 'an' : 'a'} ${sp.name} to enter.`),
+      );
+      body.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
+    }).catch((e: Error) => body.replaceChildren(h('p', { class: 'empty' }, e.message)));
+  }
+  return h('div', {}, tabs, body);
+}

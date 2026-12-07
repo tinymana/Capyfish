@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Capy Fish: a tropical pond adventure</title>
+  <meta name="description" content="A capybara fishing game you play in your browser. Catch eight species, sell at the fish market, upgrade your rod, fill your aquarium and fish with up to eight friends. Free, from Tiny Mana Studios." />
+  <meta name="theme-color" content="#0b6f8f" />
+  <meta property="og:title" content="Capy Fish" />
+  <meta property="og:description" content="A tropical pond adventure with capybaras. Catch, sell, upgrade, and land Big Pickle with your friends. Free in your browser." />
+  <meta property="og:image" content="assets/title-reference.webp" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="nav" id="top">
+    <a class="nav-brand" href="#top" aria-label="Capy Fish home"><img src="assets/logo-sm.webp" alt="" width="120" height="96" /></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#species">Fish</a>
+      <a href="#tackle">Tackle</a>
+      <a href="#friends">Friends</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#devnotes">Dev notes</a>
+    </nav>
+    <a class="btn btn-gold btn-sm" href="play/">Play now</a>
+  </header>
+
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"><img src="assets/title-bg.webp" alt="" /></div>
+    <div class="hero-inner">
+      <img class="hero-logo" src="assets/logo.webp" alt="Capy Fish" width="900" height="720" />
+      <p class="tagline">A tropical pond adventure</p>
+      <p class="lede">Hop in your inner tube, tap a ripple and wait for the bobber to dip. Reel in eight kinds of fish, sell them at the market, buy a better rod and come back for something bigger. Bring up to eight friends, and keep an eye out for Big Pickle.</p>
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="play/">▶ Play now</a>
+        <button class="btn btn-glass" id="play-here" type="button">Play here</button>
+      </div>
+      <p class="hero-meta"><span class="pill">Free · phone, tablet and computer</span><span id="latest-version" class="latest"></span></p>
+    </div>
+  </section>
+
+  <section class="play-panel" id="play" hidden>
+    <div class="play-head">
+      <h2>The pond is open</h2>
+      <div class="play-actions">
+        <button class="btn btn-glass btn-sm" id="fullscreen" type="button">⛶ Full screen</button>
+        <button class="btn btn-glass btn-sm" id="close-game" type="button">✕ Close</button>
+      </div>
+    </div>
+    <div class="game-frame"></div>
+    <p class="fineprint">Tap a glowing ripple to cast, then press and hold to reel. Keyboard: <kbd>Space</kbd> to cast and reel, <kbd>←</kbd> <kbd>→</kbd> to pick a ripple, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> to change spots.</p>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-head">
+      <span class="eyebrow">How it plays</span>
+      <h2>Cast. Catch. Repeat.</h2>
+    </div>
+
+    <article class="feature">
+      <div class="feature-media"><img src="assets/screen-pond.webp" alt="A capybara in a red hibiscus inner tube reeling in a fish at the dock, with the line meter on the left" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Your first fish in under a minute</h3>
+        <p>Tap a ripple, watch the bobber, and when it dips, press and hold. Little dock fish come in easy. Bigger ones pull, dive and make runs, so ease off when the line meter turns red and your capy's cheeks puff up. Snap the line and you get a big splash, then straight back to casting.</p>
+        <ul class="stats">
+          <li><b>8</b><span>species to find</span></li>
+          <li><b>3</b><span>fishing spots: Dock, Lily Pads, Waterfall</span></li>
+          <li><b>1</b><span>Big Pickle</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-media"><img src="assets/market.webp" alt="The capybara selling Big Pickle at the fish market stall" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Sell at the fish market</h3>
+        <p>Every catch is priced by species and weight. Sell one at a time, or clear the livewell in one go. Your trophies and the fish in your aquarium stay put, and selling never touches your journal or your records.</p>
+        <div class="controls">
+          <div class="ctl gold"><b>About five catches</b><span>is all it takes for your first upgrade.</span></div>
+          <div class="ctl blue"><b>No real money</b><span>Every coin comes from fishing. Nothing to buy, ever.</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="feature">
+      <div class="feature-media"><img src="assets/aquarium.webp" alt="Two capybaras relaxing in front of a giant aquarium full of their fish" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Fill your aquarium</h3>
+        <p>Put your favourite fish on display and watch them swim. Big Pickle trophies come with a snapshot, a solo photo or a group shot of everyone who was in the pond, hung on the trophy wall above the tank.</p>
+      </div>
+    </article>
+
+    <article class="feature reverse">
+      <div class="feature-media"><img src="assets/golden-koi.webp" alt="A glowing golden koi leaping out of the pond at night" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Biggest fish of each species</h3>
+        <p>Every species has an all-time Top 10. Land a bigger one and your record moves up. Ties go to whoever caught it first. Your journal keeps every species you've found, your personal bests and every net assist.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="species" id="species">
+    <div class="section-head">
+      <span class="eyebrow">The journal</span>
+      <h2>Eight fish to find</h2>
+      <p class="section-lede">Each spot has its own regulars. Lures change who bites, and a better rod handles the big ones.</p>
+    </div>
+    <div class="species-grid" id="species-grid"></div>
+  </section>
+
+  <section class="tackle" id="tackle">
+    <div class="section-head">
+      <span class="eyebrow">The tackle shop</span>
+      <h2>Better gear, bigger fish</h2>
+      <p class="section-lede">Every capy starts with a Twig Rod and a Bobber Worm. Save up for three rods that reel faster, stay calmer under pressure and handle heavier fish, and three lures that change what bites. You still need good timing, though.</p>
+    </div>
+    <div class="rods" id="rods"></div>
+    <h3 class="sub-head">Inner tubes, shirts and hats</h3>
+    <p class="section-lede center">Dress your capybara in a Flamingo Pink tube, a Pineapple shirt and a straw sun hat. Friends see your look in online ponds.</p>
+    <div class="looks">
+      <img src="assets/looks/look0.webp" alt="Capy in the Hibiscus Red tube, red shirt and red capy cap" loading="lazy" />
+      <img src="assets/looks/look1.webp" alt="Capy in the Flamingo Pink tube with a flower crown" loading="lazy" />
+      <img src="assets/looks/look2.webp" alt="Capy in the Lagoon Blue tube with swim goggles" loading="lazy" />
+      <img src="assets/looks/look3.webp" alt="Capy in the Golden Glam tube with a straw sun hat" loading="lazy" />
+      <img src="assets/looks/look4.webp" alt="Capy in the Pickle Stripe tube with Pickle Shades" loading="lazy" />
+      <img src="assets/looks/look5.webp" alt="Capy in the Lime Lily tube and a wave shirt" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="friends" id="friends">
+    <div class="section-head">
+      <span class="eyebrow">Fish with friends</span>
+      <h2>Up to eight in one pond</h2>
+    </div>
+    <article class="feature">
+      <div class="feature-media"><img src="assets/friends.webp" alt="Four capybaras cheering on the dock at sunset while one nets a fish" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Make a pond, share the code</h3>
+        <p>Create a pond and send the five-letter code or the invite link. Everyone fishes on their own line, sees each other paddle about and can drop in or out at any time. Pick a guest name. There's no email and no chat, just six quick cheers.</p>
+        <p>When a friend's fish is nearly in, tap <b>Grab Net</b> and paddle over to help. They keep the fish and the record, and you get a net assist in your journal.</p>
+      </div>
+    </article>
+    <article class="feature reverse">
+      <div class="feature-media"><img src="assets/big-pickle.webp" alt="Big Pickle, a giant green fish in sunglasses, towing a capybara around the pond" loading="lazy" /></div>
+      <div class="feature-copy">
+        <h3>Big Pickle</h3>
+        <p>Every so often a huge wake rolls across the pond. That's Big Pickle. One lucky capy hooks him and gets towed a full lap of the pond while everyone else races over with the net. Land him and the whole pond gets a group snapshot. He sometimes turns up when you're fishing alone, too.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="roadmap" id="roadmap">
+    <div class="section-head">
+      <span class="eyebrow">Coming up</span>
+      <h2>Roadmap</h2>
+    </div>
+    <div class="road">
+      <div class="lane done">
+        <h3>Out now</h3>
+        <ul>
+          <li>The tropical pond: Dock, Lily Pads and Waterfall</li>
+          <li>Eight species, including Golden Koi and Big Pickle</li>
+          <li>Fish market, tackle shop and aquarium</li>
+          <li>Inner tubes, shirts and hats</li>
+          <li>All-time Top 10 for every species</li>
+          <li>Online ponds for up to eight, with net assists</li>
+          <li>Big Pickle encounters and group snapshots</li>
+          <li>Offline Practice when you're not connected</li>
+        </ul>
+      </div>
+      <div class="lane next">
+        <h3>Next</h3>
+        <ul>
+          <li>More sounds and a bigger art pass on the pond</li>
+          <li>Weather and time of day</li>
+        </ul>
+      </div>
+      <div class="lane later">
+        <h3>Later</h3>
+        <ul>
+          <li>New ponds and new fish</li>
+          <li>Seasonal fishing events</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="devnotes" id="devnotes">
+    <div class="section-head">
+      <span class="eyebrow">What changed</span>
+      <h2>Dev notes</h2>
+    </div>
+    <div class="note-filters" role="group" aria-label="Filter notes">
+      <button class="chip on" data-tag="all" type="button">All</button>
+      <button class="chip" data-tag="new" type="button">New</button>
+      <button class="chip" data-tag="improved" type="button">Improved</button>
+      <button class="chip" data-tag="fixed" type="button">Fixed</button>
+    </div>
+    <div id="notes" class="notes"><p class="fineprint">Loading…</p></div>
+  </section>
+
+  <section class="final-cta">
+    <h2>Grab your tube. The fish are biting.</h2>
+    <a class="btn btn-gold" href="play/">▶ Play Capy Fish</a>
+    <p class="fineprint">Tip: on a phone or tablet, add it to your home screen and it opens full screen like an app.</p>
+  </section>
+
+  <footer class="foot">
+    <img src="assets/tinymana.webp" alt="Tiny Mana Studios" width="1200" height="307" />
+    <p>© 2026 Tiny Mana Studios. Capy Fish is an original game in the Capy Kart universe; all characters and art are our own.</p>
+    <p class="fineprint">No ads, no loot boxes, nothing to buy with real money. Online ponds store only a guest name, your look, your catches and coins. No email or account needed.</p>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>

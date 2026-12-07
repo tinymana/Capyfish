@@ -1,0 +1,20 @@
+{
+  "_howto": "Newest first. Add an entry at the top each time you push an update; the website reads this file. tag: new | improved | fixed. Written for players, not developers.",
+  "notes": [
+    {
+      "version": "0.1.0",
+      "date": "2026-12-07",
+      "title": "The pond opens",
+      "items": [
+        { "tag": "new", "text": "Capy Fish is here! Hop in your inner tube at the Dock, the Lily Pads or the Waterfall, tap a ripple to cast and hold to reel." },
+        { "tag": "new", "text": "Eight species to find: Sunfish, Pebble Perch, Lily Carp, Mud Catfish, Rainbow Darter, Splash Bass, the rare Golden Koi and the legendary Big Pickle." },
+        { "tag": "new", "text": "The Fish Market buys your catch by species and weight. Sell one fish or the whole livewell at once. Trophies and aquarium fish are never sold by accident." },
+        { "tag": "new", "text": "The Tackle Shop: three rods and three lures to buy, plus inner tubes, shirts and hats. Everything costs coins you earn fishing." },
+        { "tag": "new", "text": "Your Aquarium shows off up to 12 fish, with a trophy wall of Big Pickle snapshots above the tank." },
+        { "tag": "new", "text": "Records: an all-time Top 10 for every species, and your own best and rank." },
+        { "tag": "new", "text": "Fish with Friends: make a pond, share the code, and up to eight capybaras fish together. Grab the net to help a friend land their fish, and team up when Big Pickle's wake rolls in." },
+        { "tag": "new", "text": "Offline Practice keeps you fishing when you're not connected, with its own save on your device." }
+      ]
+    }
+  ]
+}

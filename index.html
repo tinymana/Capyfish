@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1aa3c6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Capy Fish">
+<meta name="description" content="Capy Fish: a tropical pond fishing game with capybaras. Catch, sell, upgrade and fish with friends. Free in your browser.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<title>Capy Fish</title>
+</head>
+<body>
+<main id="app">
+  <section id="screen-title" class="screen title" aria-labelledby="title-h">
+    <div class="title-bg" aria-hidden="true"></div>
+    <div class="title-inner">
+      <h1 id="title-h" class="sr">Capy Fish: Tropical Pond Adventure</h1>
+      <img class="title-logo" src="assets/logo.webp" alt="" width="900" height="720">
+      <nav class="title-actions" aria-label="Play">
+        <button class="arcade gold" data-act="go" type="button"><span class="ico" data-icon="hook"></span>Go Fishing</button>
+        <button class="arcade purple" data-act="friends" type="button"><span class="ico" data-icon="friends"></span>Fish with Friends</button>
+        <button class="arcade blue" data-act="aquarium" type="button"><span class="ico" data-icon="fish"></span>Aquarium</button>
+      </nav>
+      <nav class="title-secondary" aria-label="More">
+        <button type="button" data-act="records">🏆 Records</button>
+        <button type="button" data-act="journal">📖 Journal</button>
+        <button type="button" data-act="shop">🎣 Tackle Shop</button>
+        <button type="button" data-act="mute" class="mute-btn">🔊 Sound on</button>
+      </nav>
+      <p class="status" id="status" role="status">Getting the pond ready…</p>
+    </div>
+  </section>
+
+  <section id="screen-pond" class="screen pond" hidden aria-label="The pond">
+    <div class="pond-stage"><canvas id="pond" aria-label="Pond. Tap a ripple to cast; hold to reel."></canvas></div>
+    <header class="hud-top">
+      <button class="chip-btn" id="btn-home" type="button" aria-label="Back to title">⌂</button>
+      <div class="coins" id="hud-coins" aria-live="polite">0</div>
+      <div class="hud-mode" id="hud-mode"></div>
+      <button class="chip-btn" id="btn-mute" type="button" aria-label="Sound">🔊</button>
+    </header>
+    <nav class="spots" id="spots" aria-label="Fishing spots">
+      <button type="button" data-spot="dock">⚓ Dock</button>
+      <button type="button" data-spot="lily">🪷 Lily Pads</button>
+      <button type="button" data-spot="waterfall">💧 Waterfall</button>
+    </nav>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <div class="meter" id="meter" hidden aria-hidden="true">
+      <div class="meter-label">LINE</div>
+      <div class="meter-bar"><i id="meter-fill"></i><b class="meter-danger"></b></div>
+      <div class="meter-state" id="meter-state">OK</div>
+    </div>
+    <div class="distance" id="distance" hidden aria-hidden="true"><i id="distance-fish"></i></div>
+    <button class="reel" id="reel" type="button" hidden aria-label="Hold to reel">HOLD<br>TO REEL</button>
+    <div class="friends-bar" id="friends-bar" hidden>
+      <button class="net-btn" id="btn-net" type="button" hidden>🥅 Grab Net</button>
+      <div class="emotes" id="emotes" role="group" aria-label="Cheers"></div>
+    </div>
+    <nav class="hud-bottom" aria-label="Pond menu">
+      <button type="button" data-panel="market"><span>🐟</span>Market</button>
+      <button type="button" data-panel="shop"><span>🎣</span>Tackle</button>
+      <button type="button" data-panel="aquarium"><span>🐠</span>Aquarium</button>
+      <button type="button" data-panel="records"><span>🏆</span>Records</button>
+      <button type="button" data-panel="journal"><span>📖</span>Journal</button>
+      <button type="button" data-panel="friends" id="btn-friends"><span>👥</span>Friends</button>
+    </nav>
+  </section>
+
+  <div class="panel-wrap" id="panel" hidden>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <header class="panel-head">
+        <h2 id="panel-title"></h2>
+        <div class="panel-coins" id="panel-coins"></div>
+        <button class="chip-btn close" id="panel-close" type="button" aria-label="Close">✕</button>
+      </header>
+      <div class="panel-body" id="panel-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" id="modal-box"></div>
+  </div>
+
+  <div class="banner" id="banner" role="status" aria-live="assertive"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

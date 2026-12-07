@@ -1,0 +1,157 @@
+/* Capy Fish website. Mobile first; matches the game's turquoise water and gold, purple and blue arcade buttons. */
+:root {
+  --yuzu: #ffc21a; --orange: #ff9a1f; --cream: #fff6e2; --ol: #2a1640; --purple: #8a3fd1; --deep: #0a4d6e;
+  --blue: #2a8ff0; --sky: #3fa9f5; --pink: #ff4fd8; --green: #7ed06a;
+  --r: 22px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--deep); color: #fff; font: 700 17px/1.55 Nunito, system-ui, sans-serif; }
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--yuzu); }
+h1, h2, h3 { font-family: "Lilita One", sans-serif; font-weight: 400; line-height: 1.05; margin: 0 0 .4em; letter-spacing: .01em; }
+h2 { font-size: clamp(34px, 6vw, 56px); text-shadow: 0 4px 0 var(--ol); }
+h3 { font-size: clamp(24px, 3.6vw, 32px); color: var(--yuzu); }
+kbd { font: 900 13px Nunito, sans-serif; background: #fff; color: var(--ol); border-radius: 6px; padding: 1px 6px; box-shadow: 0 2px 0 #9fc9d9; }
+.fineprint { font-size: 14px; opacity: .8; }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 0 28px; border: 4px solid var(--ol); border-radius: 16px;
+  font: 400 22px "Lilita One", sans-serif; letter-spacing: .03em; text-decoration: none; cursor: pointer; color: var(--ol);
+  transform: skewX(-8deg); box-shadow: 0 6px 0 var(--ol); transition: transform .12s, filter .12s; }
+.btn:hover { filter: brightness(1.08); transform: skewX(-8deg) translateY(-2px); }
+.btn:active { transform: skewX(-8deg) translateY(4px); box-shadow: 0 2px 0 var(--ol); }
+.btn-gold { background: linear-gradient(#ffe066, var(--yuzu) 55%, var(--orange)); }
+.btn-glass { background: rgba(255, 255, 255, .92); }
+.btn-sm { min-height: 42px; padding: 0 16px; font-size: 17px; border-width: 3px; box-shadow: 0 4px 0 var(--ol); }
+
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 8px max(14px, env(safe-area-inset-left)) 8px max(14px, env(safe-area-inset-right));
+  background: rgba(10, 77, 110, .9); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 3px solid var(--ol); }
+.nav-brand img { height: 46px; width: auto; }
+.nav-links { display: flex; gap: 18px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.nav-links a { color: #fff; text-decoration: none; white-space: nowrap; font-size: 15px; opacity: .9; }
+.nav-links a:hover { color: var(--yuzu); }
+@media (max-width: 720px) { .nav-links { display: none; } .nav .btn { margin-left: auto; } }
+
+/* Hero */
+.hero { position: relative; min-height: min(92vh, 820px); display: grid; place-items: center; text-align: center; overflow: hidden; padding: 40px 18px 56px; }
+.hero-bg { position: absolute; inset: 0; }
+.hero-bg img { width: 100%; height: 100%; object-fit: cover; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(6,50,74,.15), rgba(6,50,74,.35) 55%, var(--deep)); }
+.hero-inner { position: relative; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.hero-logo { width: min(440px, 78vw); height: auto; filter: drop-shadow(0 10px 18px rgba(0,0,0,.35)); animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(-1deg); } }
+.tagline { margin: -4px 0 0; font: italic 400 clamp(22px, 4vw, 34px)/1 "Lilita One", sans-serif; background: linear-gradient(#2a6ff0, #1b4fc4);
+  border: 4px solid #fff; border-radius: 14px; padding: 8px 20px; transform: skewX(-8deg); box-shadow: 0 6px 0 var(--ol); }
+.lede { max-width: 620px; font-size: clamp(17px, 2.4vw, 20px); text-shadow: 0 2px 6px rgba(6,50,74,.8); margin: 6px 0; }
+.hero-cta { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.hero-meta { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; font-size: 14px; }
+.pill { background: rgba(6,50,74,.75); border: 2px solid rgba(255,255,255,.4); border-radius: 99px; padding: 4px 12px; }
+.latest a { color: #fff; text-shadow: 0 2px 4px rgba(6,50,74,.9); }
+
+/* Play-here panel */
+.play-panel { padding: 24px 16px 40px; max-width: 1200px; margin: 0 auto; }
+.play-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 12px; }
+.play-head h2 { font-size: 30px; margin: 0; }
+.play-actions { display: flex; gap: 10px; }
+.game-frame { aspect-ratio: 16 / 9; background: #000; border: 4px solid #fff; border-radius: var(--r); overflow: hidden; box-shadow: 0 8px 0 var(--ol); }
+.game-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.game-frame:fullscreen { border: 0; border-radius: 0; }
+
+/* Sections */
+section { padding: 64px 18px; }
+.section-head { text-align: center; max-width: 760px; margin: 0 auto 36px; }
+.eyebrow { display: inline-block; font: 900 13px Nunito, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ol); background: var(--yuzu);
+  padding: 4px 12px; border-radius: 99px; margin-bottom: 12px; }
+.section-lede { font-size: 18px; opacity: .92; }
+
+/* Features */
+.features { max-width: 1160px; margin: 0 auto; }
+.feature { display: grid; gap: 22px 40px; align-items: center; margin: 0 0 56px; }
+@media (min-width: 860px) { .feature { grid-template-columns: 1.15fr 1fr; } .feature.reverse .feature-media { order: 2; } }
+.feature-media img { width: 100%; border: 4px solid #fff; border-radius: var(--r); box-shadow: 0 8px 0 var(--ol); transform: rotate(-1deg); }
+.feature.reverse .feature-media img { transform: rotate(1deg); }
+.feature-copy p { margin: 0 0 12px; opacity: .95; }
+.stats { list-style: none; padding: 0; margin: 16px 0 0; display: flex; gap: 12px; flex-wrap: wrap; }
+.stats li { flex: 1 1 120px; background: rgba(255,255,255,.08); border: 3px solid rgba(255,255,255,.18); border-radius: 16px; padding: 10px 12px; }
+.stats b { display: block; font: 400 34px/1 "Lilita One", sans-serif; color: var(--yuzu); }
+.stats span { font-size: 14px; opacity: .85; }
+.controls { display: grid; gap: 10px; margin-top: 14px; }
+.ctl { border-radius: 16px; padding: 10px 14px; border: 3px solid var(--ol); box-shadow: 0 4px 0 var(--ol); color: var(--ol); }
+.ctl b { font: 400 20px "Lilita One", sans-serif; display: block; }
+.ctl span { font-size: 15px; }
+.ctl.gold { background: var(--yuzu); } .ctl.blue { background: #9fd8ff; }
+
+/* Courses */
+.species, .tackle { background: linear-gradient(var(--deep), #0d6f94 40%, var(--deep)); }
+.cups { max-width: 1160px; margin: 0 auto; display: grid; gap: 34px; }
+.cup h3 { display: flex; align-items: center; gap: 10px; font-size: 28px; color: #fff; text-shadow: 0 3px 0 var(--ol); }
+.cup h3 i { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--ol); flex: none; }
+.cup-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 860px) { .cup-grid { grid-template-columns: repeat(4, 1fr); } }
+.course { background: var(--ol); border: 3px solid #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 5px 0 var(--ol); }
+.course img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
+.course div { padding: 8px 10px 10px; }
+.course b { font: 400 19px/1.1 "Lilita One", sans-serif; color: var(--yuzu); display: block; }
+.course span { font-size: 13px; opacity: .85; line-height: 1.3; display: block; margin-top: 2px; }
+
+/* Garage */
+.looks { max-width: 1160px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 700px) { .looks { grid-template-columns: repeat(6, 1fr); } }
+.looks img { width: 100%; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 5px 0 var(--ol); background: #1aa3c6; }
+
+/* Roadmap */
+.road { max-width: 1160px; margin: 0 auto; display: grid; gap: 16px; }
+@media (min-width: 860px) { .road { grid-template-columns: repeat(3, 1fr); } }
+.lane { border-radius: var(--r); padding: 18px 20px; border: 4px solid var(--ol); box-shadow: 0 6px 0 var(--ol); color: var(--ol); }
+.lane h3 { color: var(--ol); }
+.lane ul { margin: 0; padding-left: 20px; }
+.lane li { margin: 4px 0; }
+.lane.done { background: var(--green); } .lane.next { background: var(--yuzu); } .lane.later { background: #c8b6ff; }
+
+/* Dev notes */
+.devnotes { max-width: 860px; margin: 0 auto; }
+.note-filters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+.chip { font: 900 14px Nunito, sans-serif; color: #fff; background: rgba(255,255,255,.1); border: 2px solid rgba(255,255,255,.35); border-radius: 99px; padding: 6px 14px; cursor: pointer; }
+.chip.on { background: var(--yuzu); color: var(--ol); border-color: var(--yuzu); }
+.note { background: rgba(255,255,255,.07); border: 3px solid rgba(255,255,255,.16); border-radius: 18px; padding: 14px 18px; margin-bottom: 14px; }
+.note-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.note-head h3 { margin: 0; font-size: 24px; color: #fff; }
+.note-ver { font: 400 16px "Lilita One", sans-serif; background: var(--yuzu); color: var(--ol); border-radius: 8px; padding: 1px 8px; }
+.note-head time { margin-left: auto; font-size: 13px; opacity: .7; }
+.note ul { list-style: none; padding: 0; margin: 10px 0 0; }
+.note li { margin: 8px 0; padding-left: 0; }
+.tag { display: inline-block; font: 900 11px Nunito, sans-serif; letter-spacing: .08em; text-transform: uppercase; border-radius: 6px; padding: 2px 7px; margin-right: 8px; color: var(--ol); vertical-align: 2px; }
+.tag.new { background: var(--green); } .tag.improved { background: #9fd8ff; } .tag.fixed { background: #ffb3c8; }
+
+/* Final CTA and footer */
+.final-cta { text-align: center; display: grid; justify-items: center; gap: 14px; background: radial-gradient(ellipse at center, #1aa3c6, var(--deep) 70%); }
+.foot { text-align: center; padding: 40px 18px calc(40px + env(safe-area-inset-bottom)); border-top: 3px solid var(--ol); background: #06324a; }
+.foot img { width: min(320px, 70vw); height: auto; margin: 0 auto 14px; }
+.foot p { margin: 6px 0; font-size: 14px; opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) { .hero-logo { animation: none; } html { scroll-behavior: auto; } }
+
+/* Species */
+.species-grid { max-width: 1160px; margin: 0 auto; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 250px), 1fr)); }
+.fishcard { margin: 0; background: linear-gradient(#e9fbff, #bdeefa); color: var(--ol); border: 3px solid #fff; border-radius: 22px; box-shadow: 0 6px 0 var(--ol); padding: 10px 12px 14px; transition: transform .2s; }
+.fishcard:hover { transform: translateY(-4px) rotate(-1deg); }
+.fishcard img { width: 100%; aspect-ratio: 400 / 248; object-fit: contain; }
+.fishcard b { display: block; font: 400 22px "Lilita One", sans-serif; }
+.fishcard span { display: block; font-size: 14px; }
+.fishcard .tagrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.fishcard .t { font: 900 11px Nunito, sans-serif; letter-spacing: .06em; text-transform: uppercase; border: 2px solid var(--ol); border-radius: 6px; padding: 1px 6px; background: #fff; }
+.t.legendary { background: var(--yuzu); } .t.rare { background: #ffc2dd; } .t.uncommon { background: #bfe3ff; }
+/* Tackle */
+.rods { max-width: 1160px; margin: 0 auto 40px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.rod { background: var(--cream); color: var(--ol); border: 4px solid var(--ol); border-radius: 20px; padding: 14px 16px; box-shadow: 0 6px 0 var(--ol); }
+.rod h4 { margin: 0 0 4px; font: 400 24px "Lilita One", sans-serif; display: flex; align-items: center; gap: 8px; }
+.rod h4 i { width: 34px; height: 8px; border-radius: 4px; border: 2px solid var(--ol); }
+.rod .price { font-weight: 900; font-size: 14px; }
+.rod .bar { display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px; font-size: 14px; margin-top: 4px; }
+.rod .bar span { height: 10px; border-radius: 99px; background: #e6d9bd; border: 2px solid var(--ol); overflow: hidden; }
+.rod .bar span i { display: block; height: 100%; background: #2a8ff0; }
+.sub-head { text-align: center; color: #fff; font-size: 30px; }
+.center { text-align: center; max-width: 720px; margin: 0 auto 20px; }
+.friends .feature { max-width: 1160px; margin-left: auto; margin-right: auto; }

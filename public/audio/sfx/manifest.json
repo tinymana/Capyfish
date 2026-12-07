@@ -1,0 +1,343 @@
+{
+ "amb_pond": {
+  "files": [
+   "amb_pond_1.mp3",
+   "amb_pond_4.mp3"
+  ],
+  "loop": true,
+  "sources": [
+   "Tropical_pond_ambien_2-1796657364104.mp3",
+   "Tropical_pond_ambien_1-1796657364104.mp3"
+  ]
+ },
+ "bite": {
+  "files": [
+   "bite_1.mp3",
+   "bite_2.mp3",
+   "bite_3.mp3",
+   "bite_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Bobber_dipping_under_1-1796656731137.mp3",
+   "Bobber_dipping_under_4-1796656731138.mp3",
+   "Bobber_dipping_under_3-1796656731138.mp3",
+   "Bobber_dipping_under_2-1796656731138.mp3"
+  ]
+ },
+ "buy": {
+  "files": [
+   "buy_1.mp3",
+   "buy_2.mp3",
+   "buy_3.mp3",
+   "buy_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Cheerful_shop_till_d_2-1796657068136.mp3",
+   "Cheerful_shop_till_d_3-1796657068136.mp3",
+   "Cheerful_shop_till_d_4-1796657068136.mp3",
+   "Cheerful_shop_till_d_1-1796657068135.mp3"
+  ]
+ },
+ "capy_squeak": {
+  "files": [
+   "capy_squeak_1.mp3",
+   "capy_squeak_2.mp3",
+   "capy_squeak_3.mp3",
+   "capy_squeak_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Cute_capybara_happy__4-1796657188778.mp3",
+   "Cute_capybara_happy__3-1796657188778.mp3",
+   "Cute_capybara_happy__1-1796657188777.mp3",
+   "Cute_capybara_happy__2-1796657188778.mp3"
+  ]
+ },
+ "cast": {
+  "files": [
+   "cast_1.mp3",
+   "cast_2.mp3",
+   "cast_3.mp3",
+   "cast_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Fishing_rod_cast__qu_1-1796656655898.mp3",
+   "Fishing_rod_cast__qu_4-1796656655899.mp3",
+   "Fishing_rod_cast__qu_3-1796656655898.mp3",
+   "Fishing_rod_cast__qu_2-1796656655898.mp3"
+  ]
+ },
+ "cheer": {
+  "files": [
+   "cheer_1.mp3",
+   "cheer_2.mp3",
+   "cheer_3.mp3",
+   "cheer_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Small_group_of_carto_4-1796657216891.mp3",
+   "Small_group_of_carto_2-1796657216890.mp3",
+   "Small_group_of_carto_3-1796657216891.mp3",
+   "Small_group_of_carto_1-1796657216890.mp3"
+  ]
+ },
+ "coins": {
+  "files": [
+   "coins_1.mp3",
+   "coins_2.mp3",
+   "coins_3.mp3",
+   "coins_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Handful_of_gold_coin_3-1796657048298.mp3",
+   "Handful_of_gold_coin_4-1796657048298.mp3",
+   "Handful_of_gold_coin_1-1796657048297.mp3",
+   "Handful_of_gold_coin_2-1796657048298.mp3"
+  ]
+ },
+ "error": {
+  "files": [
+   "error_1.mp3",
+   "error_2.mp3",
+   "error_3.mp3",
+   "error_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Gentle_friendly_boop_2-1796657277379.mp3",
+   "Gentle_friendly_boop_1-1796657277379.mp3",
+   "Gentle_friendly_boop_4-1796657277380.mp3",
+   "Gentle_friendly_boop_3-1796657277379.mp3"
+  ]
+ },
+ "fish_jump": {
+  "files": [
+   "fish_jump_1.mp3",
+   "fish_jump_2.mp3",
+   "fish_jump_3.mp3",
+   "fish_jump_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Fish_leaping_out_of__4-1796656982859.mp3",
+   "Fish_leaping_out_of__3-1796656982859.mp3",
+   "Fish_leaping_out_of__1-1796656982858.mp3",
+   "Fish_leaping_out_of__2-1796656982859.mp3"
+  ]
+ },
+ "land": {
+  "files": [
+   "land_1.mp3",
+   "land_2.mp3",
+   "land_3.mp3",
+   "land_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Fish_flopping_into_a_3-1796657024454.mp3",
+   "Fish_flopping_into_a_1-1796657024453.mp3",
+   "Fish_flopping_into_a_2-1796657024454.mp3",
+   "Fish_flopping_into_a_4-1796657024455.mp3"
+  ]
+ },
+ "net": {
+  "files": [
+   "net_1.mp3",
+   "net_2.mp3",
+   "net_3.mp3",
+   "net_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Landing_net_swooshin_2-1796657115000.mp3",
+   "Landing_net_swooshin_4-1796657115001.mp3",
+   "Landing_net_swooshin_3-1796657115001.mp3",
+   "Landing_net_swooshin_1-1796657115000.mp3"
+  ]
+ },
+ "paddle": {
+  "files": [
+   "paddle_1.mp3",
+   "paddle_2.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Gentle_hand_paddling_2-1796657094653.mp3",
+   "Gentle_hand_paddling_4-1796657094653.mp3"
+  ]
+ },
+ "pickle_roar": {
+  "files": [
+   "pickle_roar_1.mp3",
+   "pickle_roar_2.mp3",
+   "pickle_roar_3.mp3",
+   "pickle_roar_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Giant_cartoon_fish_g_3-1796657169061.mp3",
+   "Giant_cartoon_fish_g_1-1796657169060.mp3",
+   "Giant_cartoon_fish_g_2-1796657169060.mp3",
+   "Giant_cartoon_fish_g_4-1796657169061.mp3"
+  ]
+ },
+ "pickle_wake": {
+  "files": [
+   "pickle_wake_1.mp3",
+   "pickle_wake_2.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Huge_deep_underwater_1-1796657141798.mp3",
+   "Huge_deep_underwater_3-1796657141799.mp3"
+  ]
+ },
+ "plop": {
+  "files": [
+   "plop_1.mp3",
+   "plop_2.mp3",
+   "plop_3.mp3",
+   "plop_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Small_red_bobber_plo_1-1796656689374.mp3",
+   "Small_red_bobber_plo_3-1796656689374.mp3",
+   "Small_red_bobber_plo_2-1796656689374.mp3",
+   "Small_red_bobber_plo_4-1796656689375.mp3"
+  ]
+ },
+ "record": {
+  "files": [
+   "record_1.mp3",
+   "record_2.mp3",
+   "record_3.mp3",
+   "record_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Sparkly_magical_chim_2-1796657298712.mp3",
+   "Sparkly_magical_chim_3-1796657298712.mp3",
+   "Sparkly_magical_chim_1-1796657298711.mp3",
+   "Sparkly_magical_chim_4-1796657298713.mp3"
+  ]
+ },
+ "reel": {
+  "files": [
+   "reel_1.mp3",
+   "reel_2.mp3",
+   "reel_3.mp3",
+   "reel_4.mp3"
+  ],
+  "loop": true,
+  "sources": [
+   "Fishing_reel_crankin_1-1796656761914.mp3",
+   "Fishing_reel_crankin_2-1796656761915.mp3",
+   "Fishing_reel_crankin_4-1796656761916.mp3",
+   "Fishing_reel_crankin_3-1796656761915.mp3"
+  ]
+ },
+ "snap": {
+  "files": [
+   "snap_1.mp3",
+   "snap_2.mp3",
+   "snap_3.mp3",
+   "snap_4.mp3",
+   "snap_5.mp3",
+   "snap_6.mp3",
+   "snap_7.mp3",
+   "snap_8.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "snapping_a_fishing_l_3-1796656931855.mp3",
+   "snapping_a_fishing_l_1-1796656931854.mp3",
+   "Fishing_line_snappin_2-1796656853334.mp3",
+   "Fishing_line_snappin_4-1796656853335.mp3",
+   "snapping_a_fishing_l_2-1796656931854.mp3",
+   "Fishing_line_snappin_3-1796656853335.mp3",
+   "snapping_a_fishing_l_4-1796656931855.mp3",
+   "Fishing_line_snappin_1-1796656853334.mp3"
+  ]
+ },
+ "splash_big": {
+  "files": [
+   "splash_big_1.mp3",
+   "splash_big_2.mp3",
+   "splash_big_3.mp3",
+   "splash_big_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Big_heavy_cartoon_be_1-1796656955192.mp3",
+   "Big_heavy_cartoon_be_4-1796656955193.mp3",
+   "Big_heavy_cartoon_be_2-1796656955192.mp3",
+   "Big_heavy_cartoon_be_3-1796656955193.mp3"
+  ]
+ },
+ "splash_small": {
+  "files": [
+   "splash_small_1.mp3",
+   "splash_small_2.mp3",
+   "splash_small_3.mp3",
+   "splash_small_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Small_fish_splashing_1-1796656879793.mp3",
+   "Small_fish_splashing_4-1796656879794.mp3",
+   "Small_fish_splashing_2-1796656879794.mp3",
+   "Small_fish_splashing_3-1796656879794.mp3"
+  ]
+ },
+ "tension": {
+  "files": [
+   "tension_1.mp3",
+   "tension_2.mp3",
+   "tension_3.mp3",
+   "tension_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Fishing_line_creakin_3-1796656795816.mp3",
+   "Fishing_line_creakin_2-1796656795815.mp3",
+   "Fishing_line_creakin_4-1796656795817.mp3",
+   "Fishing_line_creakin_1-1796656795814.mp3"
+  ]
+ },
+ "ui_open": {
+  "files": [
+   "ui_open_1.mp3",
+   "ui_open_2.mp3",
+   "ui_open_3.mp3",
+   "ui_open_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Bubbly_whoosh_of_a_m_4-1796657256703.mp3",
+   "Bubbly_whoosh_of_a_m_3-1796657256703.mp3",
+   "Bubbly_whoosh_of_a_m_2-1796657256702.mp3",
+   "Bubbly_whoosh_of_a_m_1-1796657256702.mp3"
+  ]
+ },
+ "ui_tap": {
+  "files": [
+   "ui_tap_1.mp3",
+   "ui_tap_2.mp3",
+   "ui_tap_3.mp3",
+   "ui_tap_4.mp3"
+  ],
+  "loop": false,
+  "sources": [
+   "Soft_wooden_bubble_p_4-1796657236067.mp3",
+   "Soft_wooden_bubble_p_2-1796657236066.mp3",
+   "Soft_wooden_bubble_p_1-1796657236066.mp3",
+   "Soft_wooden_bubble_p_3-1796657236066.mp3"
+  ]
+ }
+}

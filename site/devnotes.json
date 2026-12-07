@@ -4,11 +4,15 @@
     {
       "version": "0.2.1",
       "date": "2026-12-07",
-      "title": "Theme song and phone polish",
+      "title": "Theme song, real sound effects and phone polish",
       "items": [
         {
           "tag": "new",
           "text": "The Capy Fish theme song! It plays on the title screen and softly while you fish. There's a Music button next to Sound if you'd rather fish in peace."
+        },
+        {
+          "tag": "new",
+          "text": "Real sound effects: the cast whoosh, the bobber plop and bite, a reel that cranks faster as the line gets tight, creaks when it's about to snap, splashes, coins, cheers, a happy capybara squeak and Big Pickle's rumble. The pond has its own waterfall-and-birds ambience too."
         },
         {
           "tag": "improved",

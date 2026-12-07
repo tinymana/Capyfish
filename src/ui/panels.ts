@@ -131,7 +131,7 @@ function shopCard(id: string, tab: ShopTab, ctx: PanelCtx): HTMLElement {
     button.addEventListener('click', () => act(button, async () => { await b.equip(id); sfx.tap(); }, ctx));
   } else {
     button = h('button', { class: 'btn gold', type: 'button', disabled: !!block }, price ? `Buy · ${price}` : 'Free');
-    button.addEventListener('click', () => act(button, async () => { await b.buy(id); sfx.coin(); toast(`${name} is yours!`, 'good'); }, ctx));
+    button.addEventListener('click', () => act(button, async () => { await b.buy(id); sfx.buy(); toast(`${name} is yours!`, 'good'); }, ctx));
   }
   const why = !owned && block === 'too_poor' ? h('div', { class: 'why' }, `Need ${price - p.coins} more coins`) : null;
   return h('div', { class: `card${equipped ? ' equipped' : ''}` }, preview, h('h4', {}, name),

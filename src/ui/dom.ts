@@ -1,4 +1,5 @@
 // Tiny DOM helpers: h() builds elements, toast() shows a short message.
+import { sfx } from '../audio';
 type Child = Node | string | number | null | undefined | false;
 type Attrs = Record<string, string | number | boolean | EventListener | undefined | null>;
 
@@ -18,8 +19,9 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
 export const $ = <T extends HTMLElement = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
 let toastTimer = 0;
-export function toast(text: string, kind: 'info' | 'good' | 'bad' = 'info', ms = 2600): void {
+export function toast(text: string, kind: 'info' | 'good' | 'bad' = 'info', ms = 2600, sound = true): void {
   const box = $('#toast');
+  if (kind === 'bad' && sound) sfx.error();
   box.textContent = text;
   box.className = `toast show ${kind}`;
   clearTimeout(toastTimer);

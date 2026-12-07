@@ -47,7 +47,7 @@ const hud = {
     const sp = speciesById(cast.species);
     toast(why === 'snapped'
       ? (cast.pickle ? 'SNAP! Big Pickle broke the line! A stronger rod helps.' : `SNAP! The ${sp.name} broke the line. Let go when the bar turns red!`)
-      : `The ${sp.name} swam off with your bobber. Keep reeling between its runs!`, 'bad', 3200);
+      : `The ${sp.name} swam off with your bobber. Keep reeling between its runs!`, 'bad', 3200, false);
   },
   message: (t: string, k: 'info' | 'good' | 'bad' = 'info') => toast(t, k),
   banner: (t: string, ms = 2600) => banner(t, ms),
@@ -270,7 +270,7 @@ const panelCtx: PanelCtx = {
 
 function openPanel(id: PanelId) {
   releaseAll();
-  sfx.tap();
+  sfx.open();
   openId = id;
   $('#panel').hidden = false;
   $('#panel-title').textContent = PANELS[id].title;
@@ -413,6 +413,7 @@ async function enterRoom(fn: (r: Room) => Promise<Room>) {
     pickle: (p) => session.onPickle(p),
     catch: (c) => {
       const me = online?.ok ? online.backend.state.id : '';
+      if (c.by !== me) sfx.cheer();
       if (c.by !== me) toast(`${c.name} landed a ${formatWeight(c.weight)} ${speciesById(c.species).name}!${c.helperName ? ` (net: ${c.helperName})` : ''}`, 'good', 3200);
       if (c.helper === me) { toast(`Net assist on ${c.name}'s ${speciesById(c.species).name}! Added to your journal.`, 'good', 3500); if (online?.ok) void online.backend.refresh(); }
       if (c.snapshot && c.by !== me) showGroupSnapshot(c.name, c.snapshot);

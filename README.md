@@ -31,6 +31,11 @@ Balance numbers (species, spot odds, sizes, prices, fight patterns, rods, lures,
 
 Held input is cleared when the pointer is cancelled, the window loses focus, the page is hidden or a menu opens.
 
+## Sound
+
+- Theme song: `public/audio/capy-fish.mp3`.
+- Sound effects: ElevenLabs takes in `public/audio/sfx/`, listed in `manifest.json`. To add or replace sounds, run `python3 scripts/import_sfx.py <folder or files>`: it matches each file to a game sound by its ElevenLabs name, trims silence, evens out the volume and adds it as another take. Volumes per sound are in `src/audio.ts` (`VOLUME`).
+
 ## Run it locally
 
 Node.js 20 or newer.

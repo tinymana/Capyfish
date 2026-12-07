@@ -60,6 +60,7 @@ export class Session {
   private sendTimer = 0;
   private running = false;
   private lapPhase = 0;
+  private ambT = 0;
 
   constructor(canvas: HTMLCanvasElement, public backend: Backend, private hud: SessionHud, private stage: HTMLElement) {
     this.renderer = new PondRenderer(canvas);
@@ -102,7 +103,7 @@ export class Session {
     this.raf = requestAnimationFrame(loop);
   }
 
-  stop() { this.running = false; cancelAnimationFrame(this.raf); this.release(); }
+  stop() { this.running = false; cancelAnimationFrame(this.raf); this.release(); sfx.ambience(false); }
 
   resize() {
     const r = this.stage.getBoundingClientRect();
@@ -152,6 +153,7 @@ export class Session {
     this.spot = id;
     this.target = [...this.L.spots[id].park];
     this.mode = 'paddling';
+    sfx.paddle();
     this.netTarget = null;
     this.selected = 1;
     this.hud.update(this);
@@ -186,7 +188,7 @@ export class Session {
     this.lapPhase = Math.atan2((this.pos[1] - this.L.center[1]) / this.L.lap[1], (this.pos[0] - this.L.center[0]) / this.L.lap[0]);
     if (this.cast.pickle) {
       this.hud.banner(this.room ? 'You hooked BIG PICKLE! Friends, grab a net!' : 'BIG PICKLE! Hang on for a lap of the pond!', 3500);
-      sfx.pickle();
+      sfx.pickleRoar();
     }
     navigator.vibrate?.(40);
     this.hud.update(this);
@@ -211,12 +213,15 @@ export class Session {
       return;
     }
     this.splashes.push({ x: this.pos[0], y: this.pos[1] - 10 * this.L.s, age: 0, big: false });
-    sfx.splash();
+    sfx.land();
     try {
       const info = await this.backend.land(cast.biteId, 'landed');
       this.catches++;
       this.happyAnim = 2.5;
-      if (info.outcome === 'landed') { sfx.fanfare(); this.hud.result(info, cast); }
+      if (info.outcome === 'landed') {
+        if (info.firstCatch || info.personalBest || (info.recordImproved && (info.rank ?? 99) <= 10)) sfx.fanfare(); else sfx.squeak();
+        this.hud.result(info, cast);
+      }
       else this.hud.message('That fish waited too long and swam off. Cast again!');
     } catch (e) {
       this.hud.message((e as Error).message, 'bad');
@@ -250,7 +255,7 @@ export class Session {
 
   onEmote(id: string, emote: string) {
     const r = this.remotes.get(id);
-    if (r) r.emote = { text: emote, age: 0 };
+    if (r) { r.emote = { text: emote, age: 0 }; sfx.emote(emote); }
   }
 
   onBye(id: string) { this.remotes.delete(id); this.hud.update(this); }
@@ -287,6 +292,7 @@ export class Session {
     this.netTarget = target.st.id;
     this.netAsked = false;
     this.mode = 'netting'; this.modeT = 0;
+    sfx.paddle();
     this.hud.update(this);
   }
 
@@ -303,7 +309,7 @@ export class Session {
 
   emote(text: string) {
     this.myEmote = { text, age: 0 };
-    sfx.emote();
+    sfx.emote(text);
     this.room?.send('emote', { id: this.backend.state.id, emote: text });
   }
 
@@ -379,6 +385,8 @@ export class Session {
     this.snapAnim = Math.max(0, this.snapAnim - dt);
     this.happyAnim = Math.max(0, this.happyAnim - dt);
 
+    this.ambT -= dt;
+    if (this.ambT <= 0) { this.ambT = 2; sfx.ambience(!document.hidden); }
     this.renderer.draw(this.scene());
     this.sendTimer -= dt;
     if (this.room && this.sendTimer <= 0) { this.sendTimer = this.mode === 'fight' ? 0.15 : 0.35; this.broadcast(); }
@@ -388,8 +396,11 @@ export class Session {
   private updateFight(dt: number) {
     const f = this.fight!; const L = this.L; const s = L.s;
     if (this.pendingNet && f.finalStretch && f.net()) { this.pendingNet = false; this.hud.message('Netted! Bring it in!', 'good'); }
+    const wasJumping = f.s.jumping;
     const st = f.step(dt, this.holding);
     sfx.reel(this.holding, st.tension);
+    if (st.tension > 0.82) sfx.creak();
+    if (st.jumping && !wasJumping) sfx.jump();
     if (this.holding && st.tension > 0.92) navigator.vibrate?.(8);
     // where the fish is: out along its heading, closer as it comes in
     const reach = (70 + 240 * Math.min(1.2, st.distance)) * s;
@@ -437,7 +448,7 @@ export class Session {
       this.netAsked = true;
       const biteId = r.st.biteId;
       this.backend.net(biteId).then((res) => {
-        if (res.ok) { this.hud.message(`You netted ${r.st.name}'s fish!`, 'good'); sfx.splash(); this.splashes.push({ x: r.x, y: r.y - 20 * s, age: 0, big: false }); }
+        if (res.ok) { this.hud.message(`You netted ${r.st.name}'s fish!`, 'good'); sfx.net(); this.splashes.push({ x: r.x, y: r.y - 20 * s, age: 0, big: false }); }
         else if (res.reason === 'taken') this.hud.message('Another friend got the net there first!');
         else this.hud.message('Too late, that fight is over.');
       }).catch((e: Error) => this.hud.message(e.message, 'bad'))

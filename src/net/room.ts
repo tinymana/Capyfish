@@ -2,7 +2,7 @@
 // live movement and emotes go over a private Supabase Realtime channel that only members can use.
 // Catches, net assists and Big Pickle news are broadcast by the server itself.
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
-import type { SpeciesId } from '../game/balance';
+import type { SpeciesId, SpotId } from '../game/balance';
 import type { Snapshot } from '../game/economy';
 import { BackendError, type OnlineBackend } from './backend';
 
@@ -17,6 +17,8 @@ export interface RemoteState {
   x: number; y: number;
   mode: string;
   pond?: string;
+  /** Where they're parked, so every screen can seat them in their own place even with a different layout. */
+  spot?: SpotId; slot?: number;
   bobber?: [number, number] | null;
   fish?: [number, number] | null;
   tension?: number;

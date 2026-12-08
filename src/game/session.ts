@@ -8,6 +8,9 @@ import { PondRenderer, type PondView, type Scene, type SceneCapy } from '../rend
 import type { Look } from '../render/art';
 import { sfx } from '../audio';
 
+/** Offsets (in layout units) from a spot's parking place for each player in a room: side by side, then a row further out. */
+const PARK_SLOTS: [number, number][] = [[0, 0], [95, -12], [-95, -12], [48, -70], [-48, -70], [140, -62], [-140, -62], [0, -125]];
+
 export type Mode = 'idle' | 'paddling' | 'casting' | 'waiting' | 'bite' | 'fight' | 'landing' | 'netting';
 
 export interface SessionHud {
@@ -41,6 +44,9 @@ export class Session {
   catches = 0;
 
   private pos: [number, number] = [0, 0];
+  /** Each player in a room gets their own place at a spot, so friends don't sit on top of each other. */
+  private slot = 0;
+  private crowd = 1;
   private target: [number, number] = [0, 0];
   private bobber: { x: number; y: number; dip: number } | null = null;
   private castFrom: [number, number] = [0, 0];
@@ -86,6 +92,19 @@ export class Session {
 
   get look(): Look { const p = this.backend.state; return { tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }; }
   get L() { return this.renderer.layout; }
+
+  /** Where this player sits at a spot: the spot's parking place plus their own slot around it. */
+  private park(id: SpotId = this.spot, slot = this.slot): [number, number] {
+    const L = this.L, [px, py] = L.spots[id].park;
+    const [ox, oy] = PARK_SLOTS[slot % PARK_SLOTS.length];
+    const k = L.s * (L.portrait ? 0.75 : 1);
+    const m = 46 * L.s;
+    // Near the edge of the screen, slide the whole group over so nobody gets squashed against the edge.
+    const used = PARK_SLOTS.slice(0, Math.max(1, Math.min(this.crowd, PARK_SLOTS.length)));
+    const lo = px + Math.min(...used.map((o) => o[0])) * k, hi = px + Math.max(...used.map((o) => o[0])) * k;
+    const shift = lo < m ? m - lo : hi > L.w - m ? L.w - m - hi : 0;
+    return [Math.min(L.w - m, Math.max(m, px + shift + ox * k)), Math.min(L.h - m, Math.max(L.waterTop + m, py + oy * k))];
+  }
   get finalStretch() { return !!this.fight?.finalStretch; }
   get onlineRoom() { return this.room?.code ?? null; }
 
@@ -93,7 +112,7 @@ export class Session {
     if (this.running) return;
     this.running = true;
     this.resize();
-    this.pos = [...this.L.spots[this.spot].park];
+    this.pos = this.park();
     this.target = [...this.pos];
     this.last = performance.now();
     const loop = (now: number) => {
@@ -121,7 +140,7 @@ export class Session {
     this.pos = fx(this.pos); this.target = fx(this.target);
     if (this.bobber) [this.bobber.x, this.bobber.y] = fx([this.bobber.x, this.bobber.y]);
     this.castTo = fx(this.castTo);
-    if (this.mode === 'idle' || this.mode === 'paddling') this.target = [...this.L.spots[this.spot].park];
+    if (this.mode === 'idle' || this.mode === 'paddling') this.target = this.park();
   }
 
   // ------------------------------------------------------------ input
@@ -154,7 +173,7 @@ export class Session {
     if (this.mode === 'fight' || this.mode === 'landing') return;
     this.cancelCast();
     this.spot = id;
-    this.target = [...this.L.spots[id].park];
+    this.target = this.park(id);
     this.mode = 'paddling';
     sfx.paddle();
     this.netTarget = null;
@@ -176,7 +195,7 @@ export class Session {
     this.wake = null;
     this.renderer.setPond?.(id);
     this.spot = 'dock';
-    this.pos = [...this.L.spots.dock.park];
+    this.pos = this.park('dock');
     this.target = [...this.pos];
     this.mode = 'idle';
     this.hud.banner(PONDS[id].name, 1600);
@@ -260,6 +279,7 @@ export class Session {
 
   attachRoom(room: Room | null) {
     this.room = room;
+    if (!room) { this.crowd = 1; this.setSlot(0, true); }
     this.remotes.clear();
     this.wake = null;
   }
@@ -267,7 +287,21 @@ export class Session {
   onMembers(members: Member[]) {
     const ids = new Set(members.map((m) => m.id));
     for (const id of this.remotes.keys()) if (!ids.has(id)) this.remotes.delete(id);
+    // Everyone sorts the same list the same way, so each player ends up with a different slot.
+    const order = members.map((m) => m.id).sort();
+    const mine = order.indexOf(this.backend.state.id);
+    this.crowd = order.length;
+    if (mine >= 0) this.setSlot(mine, true);
     this.hud.update(this);
+  }
+
+  private setSlot(n: number, force = false) {
+    if (n === this.slot && !force) return;
+    this.slot = n;
+    if (this.running && (this.mode === 'idle' || this.mode === 'paddling')) {
+      this.target = this.park();
+      if (this.mode === 'idle' && Math.hypot(this.target[0] - this.pos[0], this.target[1] - this.pos[1]) > 2) this.mode = 'paddling';
+    }
   }
 
   onRemote(st: RemoteState) {
@@ -400,7 +434,12 @@ export class Session {
 
     // remotes glide toward their latest broadcast position
     for (const [id, r] of this.remotes) {
-      const tx = r.st.x * L.w, ty = r.st.y * L.h;
+      // A parked friend sits in their own place at their spot on this screen's layout; otherwise follow where they say they are.
+      const parked = r.st.mode === 'idle' && r.st.spot && L.spots[r.st.spot] && r.st.slot != null;
+      let [tx, ty] = parked ? this.park(r.st.spot!, r.st.slot!) : [r.st.x * L.w, r.st.y * L.h];
+      // Never draw a friend right on top of me.
+      const ddx = tx - this.pos[0], ddy = ty - this.pos[1], dd = Math.hypot(ddx, ddy), min = 70 * s;
+      if (dd < min) { const a = dd > 1 ? Math.atan2(ddy, ddx) : (id < this.backend.state.id ? Math.PI : 0); tx = this.pos[0] + Math.cos(a) * min; ty = this.pos[1] + Math.sin(a) * min * 0.6; }
       r.x += (tx - r.x) * Math.min(1, dt * 8); r.y += (ty - r.y) * Math.min(1, dt * 8);
       if (r.emote) { r.emote.age += dt; if (r.emote.age > 2.6) r.emote = null; }
       if (this.t - r.seen > 25) this.remotes.delete(id);
@@ -448,7 +487,7 @@ export class Session {
         const tow = Math.min(60, 22 * (f.strength - 1.5)) * s * dt;
         this.pos[0] += Math.cos(a) * tow; this.pos[1] += Math.sin(a) * tow * 0.7;
       } else {
-        const back = this.L.spots[this.spot].park;
+        const back = this.park();
         this.pos[0] += (back[0] - this.pos[0]) * dt * 0.3; this.pos[1] += (back[1] - this.pos[1]) * dt * 0.3;
       }
     }
@@ -490,7 +529,7 @@ export class Session {
     const fishing = this.mode === 'fight' && this.fight;
     const msg: RemoteState = {
       id: p.id, name: p.name, tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend,
-      x: this.pos[0] / L.w, y: this.pos[1] / L.h, mode: this.mode, pond: this.pond,
+      x: this.pos[0] / L.w, y: this.pos[1] / L.h, mode: this.mode, pond: this.pond, spot: this.spot, slot: this.slot,
       bobber: this.bobber && !fishing ? fr(this.bobber.x, this.bobber.y) : null,
       fish: fishing ? fr(this.fishTrail.x, this.fishTrail.y) : null,
       tension: fishing ? this.fight!.s.tension : 0,

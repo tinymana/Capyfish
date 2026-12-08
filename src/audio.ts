@@ -53,7 +53,7 @@ const SFX_BASE = `${import.meta.env.BASE_URL}audio/sfx/`;
 const VOLUME: Record<string, number> = {
   cast: 0.6, plop: 0.75, bite: 0.85, reel: 0.4, tension: 0.45, snap: 0.85, splash_small: 0.55, splash_big: 0.75,
   fish_jump: 0.55, land: 0.75, coins: 0.75, buy: 0.65, paddle: 0.4, net: 0.75, pickle_wake: 0.95, pickle_roar: 0.85,
-  capy_squeak: 0.6, cheer: 0.55, ui_tap: 0.35, ui_open: 0.4, error: 0.45, record: 0.75, amb_pond: 0.22,
+  capy_squeak: 0.6, cheer: 0.55, ui_tap: 0.35, ui_open: 0.4, error: 0.45, record: 0.75, amb_pond: 0.075,
 };
 /** Loaded straight after the first tap so the first cast already sounds right. */
 const EARLY = ['ui_tap', 'cast', 'plop', 'bite', 'reel', 'splash_small', 'land', 'coins', 'snap', 'splash_big', 'amb_pond'];
@@ -107,7 +107,8 @@ function play(key: string, opts: { vol?: number; rate?: number; max?: number; de
 class Loop {
   private src: AudioBufferSourceNode | null = null;
   private gain: GainNode | null = null;
-  constructor(private key: string) {}
+  /** lowpass: soften hissy loops (the pond ambience has a loud waterfall rush in it). */
+  constructor(private key: string, private lowpass = 0) {}
   set(on: boolean, vol = 1, rate = 1): boolean {
     const a = on && !muted ? context() : null;
     if (!a) { this.stop(); return true; }
@@ -119,7 +120,10 @@ class Loop {
       this.src.loop = true;
       this.gain = a.createGain();
       this.gain.gain.value = 0;
-      this.src.connect(this.gain).connect(a.destination);
+      if (this.lowpass) {
+        const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = this.lowpass; f.Q.value = 0.5;
+        this.src.connect(f).connect(this.gain).connect(a.destination);
+      } else this.src.connect(this.gain).connect(a.destination);
       this.src.start(0, Math.random() * this.src.buffer.duration);
     }
     this.gain!.gain.setTargetAtTime(vol * (VOLUME[this.key] ?? 0.5), a.currentTime, 0.08);
@@ -135,7 +139,7 @@ class Loop {
   }
 }
 const reelLoop = new Loop('reel');
-const ambLoop = new Loop('amb_pond');
+const ambLoop = new Loop('amb_pond', 2200);
 let lastCreak = 0;
 
 export const sfx = {

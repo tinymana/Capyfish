@@ -200,6 +200,9 @@ function updateHud(s: Session) {
     $('#distance-fish').style.left = `${Math.min(100, Math.max(0, f.distance * 100 / 1.2))}%`;
   }
   $('#friends-bar').hidden = !room;
+  const cheerOff = !room || s.mode === 'bite' || s.mode === 'fight' || s.mode === 'landing';
+  if (cheerOff && !$('#emotes').hidden) showCheers(false);
+  $('#cheer').hidden = cheerOff;
   const target = room ? s.helpTarget() : null;
   $('#btn-net').hidden = !target || s.mode === 'fight' || s.mode === 'netting' || s.mode === 'landing';
   if (target) $('#btn-net').textContent = `🥅 Grab Net · help ${target.st.name}`;
@@ -210,7 +213,10 @@ function escapeHtml(t: string) { return t.replace(/[&<>"']/g, (c) => `&#${c.char
 // pointer + keyboard input
 stage.addEventListener('pointerdown', (e) => {
   const r = stage.getBoundingClientRect();
+  const wasOpen = !$('#emotes').hidden;
+  if (wasOpen) showCheers(false);
   if (session.mode === 'bite' || session.mode === 'fight') { session.press(); stage.setPointerCapture(e.pointerId); updateHud(session); return; }
+  if (wasOpen && session.isMe(e.clientX - r.left, e.clientY - r.top)) return; // tapping your capy again just closes it
   session.tapScreen(e.clientX - r.left, e.clientY - r.top);
 });
 const releaseAll = () => { session.release(); reelBtn.classList.remove('on'); };
@@ -251,7 +257,17 @@ $('#btn-home').addEventListener('click', () => { sfx.tap(); showTitle(); });
 $('#btn-mute').addEventListener('click', () => { setMuted(!isMuted()); updateStatus(); });
 $('#btn-music').addEventListener('click', () => { music.set(!music.on); updateStatus(); });
 $('#btn-net').addEventListener('click', () => { session.grabNet(); updateHud(session); });
-$('#emotes').replaceChildren(...EMOTES.map((em) => h('button', { type: 'button', 'aria-label': `Cheer ${em}`, onclick: () => session.emote(em) }, em)));
+// Cheers: a small button on the right (or tap your own capy) opens the emote picker; picking one closes it.
+function showCheers(open: boolean) {
+  const list = $('#emotes'), btn = $('#btn-cheer');
+  if (open && $('#cheer').hidden === true) return;
+  if (open && list.hidden === true) sfx.tap();
+  list.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+}
+$('#emotes').replaceChildren(...EMOTES.map((em) => h('button', { type: 'button', 'aria-label': `Cheer ${em}`, onclick: () => { session.emote(em); showCheers(false); } }, em)));
+$('#btn-cheer').addEventListener('click', () => showCheers($('#emotes').hidden === true));
+session.onTapMe = () => showCheers($('#emotes').hidden === true);
 
 title.addEventListener('click', (e) => {
   const act = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;

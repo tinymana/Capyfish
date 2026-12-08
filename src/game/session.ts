@@ -85,9 +85,23 @@ export class Session {
   }
 
   /** Screen tap (CSS px) → pond. */
+  /** Called when the player taps their own capy in a room (opens the cheers picker). */
+  onTapMe: (() => void) | null = null;
+
   tapScreen(x: number, y: number) {
+    if (this.onTapMe && this.isMe(x, y)) { this.onTapMe(); return true; }
     const p = this.renderer.toLayout(x, y);
     return p ? this.tap(p[0], p[1]) : false;
+  }
+
+  /** Is this screen point on my own capy? Only counts in a room, when cheering makes sense. */
+  isMe(x: number, y: number) {
+    if (!this.room || !(this.mode === 'idle' || this.mode === 'paddling' || this.mode === 'casting' || this.mode === 'waiting')) return false;
+    const p = this.renderer.toLayout(x, y);
+    if (!p) return false;
+    const s = this.L.s, dx = p[0] - this.pos[0], dy = p[1] - this.pos[1];
+    // Taps on the head land a little behind the capy on the water, so allow more room upward.
+    return Math.abs(dx) < 62 * s && dy > -150 * s && dy < 40 * s;
   }
 
   get look(): Look { const p = this.backend.state; return { tube: p.tube, shirt: p.shirt, hat: p.hat, friend: p.friend }; }
